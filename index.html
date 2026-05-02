@@ -4,32 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Faceit EGO Enhancer - CS2 FACEIT Statistics & Position Picker Extension</title>
-    
-    <meta name="description" content="Enhance your FACEIT CS2 experience with detailed player statistics, performance predictions, smart position picking, and player comments. Free Chrome extension for competitive CS2 players.">
-    <meta name="keywords" content="FACEIT, CS2, Counter-Strike 2, browser extension, player statistics, ELO, position picker, Chrome extension, FACEIT enhancer, CS2 stats, competitive gaming">
+
+    <meta name="description" content="Enhance your FACEIT CS2 experience with win probability analysis, EGO Score, detailed lobby statistics, performance predictions, smart position picking, and player comments. Free Chrome extension.">
+    <meta name="keywords" content="FACEIT, CS2, Counter-Strike 2, browser extension, player statistics, ELO, position picker, Chrome extension, FACEIT enhancer, CS2 stats, win probability, competitive gaming">
     <meta name="author" content="evoa.studio">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#ff5500">
-    
+
     <meta property="og:type" content="website">
     <meta property="og:title" content="Faceit EGO Enhancer - CS2 FACEIT Statistics Extension">
-    <meta property="og:description" content="Enhance your FACEIT CS2 experience with detailed player statistics, performance predictions, and smart position picking. Free Chrome extension.">
+    <meta property="og:description" content="Enhance your FACEIT CS2 experience with win probability analysis, EGO Score, lobby statistics, and smart position picking. Free Chrome extension.">
     <meta property="og:image" content="img/faceit-ego-info.png">
     <meta property="og:url" content="https://evoa.studio/faceit-ego-enhancer">
     <meta property="og:site_name" content="Faceit EGO Enhancer">
-    
+
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Faceit EGO Enhancer - CS2 FACEIT Statistics Extension">
-    <meta name="twitter:description" content="Enhance your FACEIT CS2 experience with detailed player statistics, performance predictions, and smart position picking.">
+    <meta name="twitter:description" content="Enhance your FACEIT CS2 experience with win probability analysis, EGO Score, lobby statistics, and smart position picking.">
     <meta name="twitter:image" content="img/faceit-ego-info.png">
-    
+
     <link rel="canonical" href="https://evoa.studio/faceit-ego-enhancer">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="img/logo.png">
     <link rel="apple-touch-icon" href="img/logo.png">
-    
+
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -37,1092 +37,1356 @@
         "name": "Faceit EGO Enhancer",
         "applicationCategory": "BrowserApplication",
         "operatingSystem": "Chrome",
-        "description": "Enhance your FACEIT CS2 experience with detailed player statistics, performance predictions, smart position picking, and player comments.",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "author": {
-            "@type": "Organization",
-            "name": "evoa.studio",
-            "url": "https://evoa.studio"
-        },
-        "softwareVersion": "1.8.4",
-        "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "5",
-            "ratingCount": "100"
-        }
+        "description": "Enhance your FACEIT CS2 experience with win probability analysis, EGO Score, detailed player statistics, performance predictions, smart position picking, and player comments.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@type": "Organization", "name": "evoa.studio", "url": "https://evoa.studio" },
+        "softwareVersion": "2.1.0",
+        "aggregateRating": { "@type": "AggregateRating", "ratingValue": "5", "ratingCount": "100" }
     }
     </script>
+
     <style>
+        /* ─── VARIABLES ────────────────────────────────────────────────── */
         :root {
-            --primary: #ff5500;
-            --primary-light: #ff8c00;
-            --bg-dark: #0a0a0a;
-            --bg-card: #0d0d0d;
-            --bg-secondary: #121212;
-            --border: #1a1a1a;
-            --text: #ffffff;
-            --text-muted: #888888;
+            --orange:       #ff5500;
+            --orange-light: #ff8c00;
+            --orange-glow:  rgba(255,85,0,.35);
+            --bg:           #070709;
+            --bg-card:      #0d0d12;
+            --bg-card2:     #111118;
+            --border:       rgba(255,85,0,.12);
+            --border-hover: rgba(255,85,0,.35);
+            --text:         #ffffff;
+            --muted:        #6b6b7a;
+            --muted2:       #9999aa;
+            --radius:       16px;
+            --radius-sm:    10px;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html, body {
-            overflow-x: hidden;
-        }
-
+        /* ─── RESET ────────────────────────────────────────────────────── */
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: auto; }
+        html, body { overflow-x: hidden; }
         body {
-            background: var(--bg-dark);
+            background: var(--bg);
             color: var(--text);
             font-family: 'Play', Arial, sans-serif;
             min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        img { display: block; max-width: 100%; }
+        a { text-decoration: none; color: inherit; }
+
+        /* ─── NOISE OVERLAY ─────────────────────────────────────────────── */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+            opacity: .028;
+            pointer-events: none;
+            z-index: 9997;
         }
 
+        /* ─── BG GRID ──────────────────────────────────────────────────── */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,85,0,.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,85,0,.025) 1px, transparent 1px);
+            background-size: 64px 64px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ─── SMOOTH SCROLL WRAPPER ─────────────────────────────────────── */
         #smooth-wrapper {
             overflow: hidden;
             position: fixed;
             height: 100%;
             width: 100%;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            inset: 0;
             visibility: hidden;
             z-index: 1;
         }
+        #smooth-content { overflow: visible; width: 100%; }
+        #smooth-wrapper.ready { visibility: visible; }
 
-        #smooth-content {
-            overflow: visible;
-            width: 100%;
-        }
-
-        #smooth-wrapper.ready {
-            visibility: visible;
-        }
-
+        /* ─── PRELOADER ─────────────────────────────────────────────────── */
         .preloader {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: var(--bg-dark);
+            inset: 0;
+            background: var(--bg);
             z-index: 9999;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 30px;
+            gap: 28px;
         }
-
-        .preloader-logo {
-            width: 120px;
-            height: 120px;
-        }
-
-        .preloader-logo svg {
-            width: 100%;
-            height: 100%;
-        }
-
+        .preloader-logo { width: 100px; height: 100px; }
+        .preloader-logo svg { width: 100%; height: 100%; }
         .preloader-text {
-            font-size: 1.5rem;
+            font-size: 1.4rem;
             font-weight: 700;
-            color: var(--text);
             opacity: 0;
+            letter-spacing: 1px;
         }
-
-        .preloader-text span {
-            color: var(--primary);
-        }
-
+        .preloader-text span { color: var(--orange); }
         .preloader-bar {
-            width: 200px;
-            height: 4px;
-            background: var(--border);
+            width: 180px;
+            height: 3px;
+            background: rgba(255,255,255,.08);
             border-radius: 2px;
             overflow: hidden;
         }
-
         .preloader-progress {
             width: 0%;
             height: 100%;
-            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            background: linear-gradient(90deg, var(--orange), var(--orange-light));
             border-radius: 2px;
         }
+        .preloader-percent { font-size: .8rem; color: var(--muted); opacity: 0; }
+        .main-content { opacity: 0; visibility: hidden; }
 
-        .preloader-percent {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            opacity: 0;
-        }
-
-        .main-content {
-            opacity: 0;
-            visibility: hidden;
-        }
-
-        .hero-badge,
-        .hero-title,
-        .hero-desc,
-        .hero-cta .btn,
-        .hero-img-main,
-        .hero-float-1,
-        .hero-float-2 {
-            opacity: 0;
-        }
-
-        .bg-pattern {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-            background: 
-                radial-gradient(ellipse at 20% 20%, rgba(255, 85, 0, 0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 80%, rgba(255, 140, 0, 0.06) 0%, transparent 50%);
-        }
-
+        /* ─── LAYOUT ────────────────────────────────────────────────────── */
         .container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0 20px;
+            padding: 0 24px;
             position: relative;
             z-index: 1;
         }
 
+        /* ─── NAVIGATION ────────────────────────────────────────────────── */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 0;
+            transition: background .4s, border-color .4s, padding .4s;
+        }
+        .nav.scrolled {
+            background: rgba(7,7,9,.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 68px;
+            gap: 32px;
+        }
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .nav-logo svg { width: 32px; height: 32px; }
+        .nav-logo em { color: var(--orange); font-style: normal; }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 32px;
+        }
+        .nav-links a {
+            font-size: .9rem;
+            color: var(--muted2);
+            transition: color .25s;
+        }
+        .nav-links a:hover { color: var(--text); }
+        .nav-cta { flex-shrink: 0; }
+
+        /* ─── BUTTONS ───────────────────────────────────────────────────── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 13px 26px;
+            border-radius: var(--radius-sm);
+            font-size: .95rem;
+            font-weight: 700;
+            font-family: inherit;
+            border: none;
+            cursor: pointer;
+            transition: transform .25s, box-shadow .25s;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--orange), var(--orange-light));
+            color: #fff;
+            box-shadow: 0 6px 28px var(--orange-glow);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(255,85,0,.5);
+        }
+        .btn-ghost {
+            background: transparent;
+            color: var(--muted2);
+            border: 1px solid rgba(255,255,255,.1);
+        }
+        .btn-ghost:hover {
+            color: var(--text);
+            border-color: rgba(255,255,255,.25);
+            transform: translateY(-2px);
+        }
+        .btn-sm { padding: 10px 20px; font-size: .85rem; }
+
+        /* ─── HERO ──────────────────────────────────────────────────────── */
         .hero {
             min-height: 100vh;
             display: flex;
             align-items: center;
-            justify-content: center;
-            padding: 60px 0;
+            padding: 120px 0 80px;
             position: relative;
+            overflow: hidden;
         }
-
+        .hero-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .hero-glow-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            pointer-events: none;
+        }
+        .hero-glow-blob-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255,85,0,.12) 0%, transparent 70%);
+            top: -100px;
+            right: -100px;
+        }
+        .hero-glow-blob-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(47,91,255,.08) 0%, transparent 70%);
+            bottom: -100px;
+            left: -50px;
+        }
         .hero-content {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 60px;
+            gap: 64px;
             align-items: center;
             width: 100%;
         }
-
-        .hero-text {
-            z-index: 2;
-        }
-
+        .hero-text { z-index: 2; }
         .hero-badge {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: rgba(255, 85, 0, 0.1);
-            border: 1px solid rgba(255, 85, 0, 0.3);
-            padding: 8px 16px;
+            background: rgba(255,85,0,.1);
+            border: 1px solid rgba(255,85,0,.3);
+            padding: 7px 16px;
             border-radius: 30px;
-            font-size: 0.85rem;
-            color: var(--primary);
-            margin-bottom: 20px;
+            font-size: .8rem;
+            color: var(--orange);
+            margin-bottom: 24px;
+            opacity: 0;
         }
-
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--orange);
+            box-shadow: 0 0 8px var(--orange);
+            animation: pulseDot 2s ease-in-out infinite;
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: .6; transform: scale(1.3); }
+        }
         .hero-title {
-            font-size: 3.5rem;
+            font-size: clamp(2.6rem, 5vw, 4.2rem);
             font-weight: 700;
-            line-height: 1.1;
-            margin-bottom: 20px;
+            line-height: 1.08;
+            margin-bottom: 22px;
+            opacity: 0;
         }
-
-        .hero-title span {
-            color: var(--primary);
-        }
-
+        .hero-title .accent { color: var(--orange); }
+        .hero-title .line { display: block; }
         .hero-desc {
-            font-size: 1.2rem;
-            color: var(--text-muted);
-            line-height: 1.6;
-            margin-bottom: 30px;
+            font-size: 1.1rem;
+            color: var(--muted2);
+            line-height: 1.7;
+            margin-bottom: 36px;
+            max-width: 480px;
+            opacity: 0;
         }
+        .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; opacity: 0; }
 
-        .hero-cta {
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 14px 28px;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 700;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            border: none;
-            font-family: inherit;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-            color: #fff;
-            box-shadow: 0 8px 30px rgba(255, 85, 0, 0.4);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 40px rgba(255, 85, 0, 0.5);
-        }
-
-        .btn-secondary {
-            background: var(--bg-secondary);
-            color: #fff;
-            border: 1px solid var(--border);
-        }
-
-        .btn-secondary:hover {
-            border-color: var(--primary);
-            transform: translateY(-3px);
-        }
-
-        .hero-image {
-            position: relative;
-        }
-
+        /* Hero image */
+        .hero-visual { position: relative; z-index: 2; opacity: 0; }
+        .hero-img-wrap { position: relative; }
         .hero-img-main {
             width: 100%;
             border-radius: 20px;
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 40px 100px rgba(0,0,0,.6);
             border: 1px solid var(--border);
         }
-
-        .hero-float-card {
+        .hero-img-glow {
             position: absolute;
-            border-radius: 12px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--border);
+            inset: -20px;
+            background: radial-gradient(ellipse at center, rgba(255,85,0,.15) 0%, transparent 70%);
+            border-radius: 30px;
+            z-index: -1;
         }
-
-        .hero-float-1 {
-            width: 200px;
-            bottom: -30px;
-            left: -40px;
+        .hero-float {
+            position: absolute;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,.5);
+            border: 1px solid rgba(255,85,0,.2);
         }
+        .hero-float img { width: 100%; }
+        .hero-float-1 { width: 195px; bottom: -28px; left: -36px; opacity: 0; }
+        .hero-float-2 { width: 175px; top: 18px; right: -28px; opacity: 0; }
 
-        .hero-float-2 {
-            width: 180px;
-            top: 20px;
-            right: -30px;
-        }
-
-        .section {
-            padding: 100px 0;
+        /* ─── TICKER ────────────────────────────────────────────────────── */
+        .ticker-section {
+            padding: 22px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
             position: relative;
         }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 60px;
+        .ticker-section::before,
+        .ticker-section::after {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 0;
+            width: 120px;
+            z-index: 2;
+        }
+        .ticker-section::before { left: 0; background: linear-gradient(90deg, var(--bg), transparent); }
+        .ticker-section::after  { right: 0; background: linear-gradient(-90deg, var(--bg), transparent); }
+        .ticker-track {
+            display: flex;
+            gap: 0;
+            white-space: nowrap;
+            animation: ticker 30s linear infinite;
+            will-change: transform;
+        }
+        .ticker-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 18px;
+            padding: 0 28px;
+            font-size: .85rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            flex-shrink: 0;
+        }
+        .ticker-item .dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--orange);
+            flex-shrink: 0;
+        }
+        @keyframes ticker {
+            0%   { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
         }
 
+        /* ─── SECTION COMMON ────────────────────────────────────────────── */
+        .section { padding: 110px 0; position: relative; }
+        .section-header { text-align: center; margin-bottom: 70px; }
         .section-badge {
             display: inline-block;
-            background: rgba(255, 85, 0, 0.1);
-            border: 1px solid rgba(255, 85, 0, 0.3);
-            padding: 6px 14px;
+            background: rgba(255,85,0,.1);
+            border: 1px solid rgba(255,85,0,.25);
+            padding: 5px 14px;
             border-radius: 20px;
-            font-size: 0.8rem;
-            color: var(--primary);
+            font-size: .75rem;
+            color: var(--orange);
             margin-bottom: 16px;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 1.5px;
         }
-
         .section-title {
-            font-size: 2.8rem;
+            font-size: clamp(2rem, 4vw, 2.8rem);
             font-weight: 700;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
+            line-height: 1.15;
         }
-
+        .section-title span { color: var(--orange); }
         .section-desc {
-            font-size: 1.1rem;
-            color: var(--text-muted);
-            max-width: 600px;
+            font-size: 1.05rem;
+            color: var(--muted2);
+            max-width: 560px;
             margin: 0 auto;
+            line-height: 1.7;
         }
 
-        .feature-showcase {
+        /* ─── FEATURES GRID ─────────────────────────────────────────────── */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 30px 28px;
+            transition: border-color .3s, transform .3s, box-shadow .3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 30%, rgba(255,85,0,.06) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity .4s;
+        }
+        .feature-card:hover { border-color: var(--border-hover); transform: translateY(-5px); box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+        .feature-card:hover::before { opacity: 1; }
+        .fc-icon {
+            width: 52px;
+            height: 52px;
+            background: rgba(255,85,0,.1);
+            border: 1px solid rgba(255,85,0,.2);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 18px;
+        }
+        .fc-tag {
+            display: inline-block;
+            background: var(--orange);
+            color: #fff;
+            padding: 2px 9px;
+            border-radius: 5px;
+            font-size: .65rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+        .fc-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+        .fc-desc { font-size: .9rem; color: var(--muted2); line-height: 1.6; }
+
+        /* ─── FEATURE SHOWCASE ──────────────────────────────────────────── */
+        .showcase {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 80px;
             align-items: center;
-            margin-bottom: 120px;
+            margin-bottom: 130px;
         }
+        .showcase:last-child { margin-bottom: 0; }
+        .showcase.rev { direction: rtl; }
+        .showcase.rev > * { direction: ltr; }
 
-        .feature-showcase.reverse {
-            direction: rtl;
-        }
-
-        .feature-showcase.reverse > * {
-            direction: ltr;
-        }
-
-        .feature-content {
-            padding: 20px 0;
-        }
-
-        .feature-icon {
-            width: 60px;
-            height: 60px;
+        .sc-content { padding: 10px 0; }
+        .sc-icon {
+            width: 58px;
+            height: 58px;
             border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.8rem;
+            font-size: 1.6rem;
             margin-bottom: 20px;
-            background: rgba(255, 85, 0, 0.1);
-            border: 1px solid rgba(255, 85, 0, 0.2);
+            background: rgba(255,85,0,.1);
+            border: 1px solid rgba(255,85,0,.2);
         }
-
-        .feature-tag {
+        .sc-tag {
             display: inline-block;
-            background: var(--primary);
+            background: var(--orange);
             color: #fff;
-            padding: 4px 12px;
+            padding: 3px 11px;
             border-radius: 6px;
-            font-size: 0.75rem;
+            font-size: .7rem;
             font-weight: 700;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: .5px;
         }
-
-        .feature-title {
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 16px;
-        }
-
-        .feature-desc {
-            font-size: 1.05rem;
-            color: var(--text-muted);
-            line-height: 1.7;
-            margin-bottom: 24px;
-        }
-
-        .feature-list {
+        .sc-title { font-size: 1.9rem; font-weight: 700; margin-bottom: 14px; line-height: 1.2; }
+        .sc-desc { font-size: 1rem; color: var(--muted2); line-height: 1.75; margin-bottom: 24px; }
+        .sc-list { display: flex; flex-direction: column; gap: 11px; }
+        .sc-list-item {
             display: flex;
-            flex-direction: column;
-            gap: 12px;
+            align-items: flex-start;
+            gap: 11px;
+            color: rgba(255,255,255,.85);
+            font-size: .95rem;
         }
+        .sc-list-item svg { flex-shrink: 0; color: var(--orange); margin-top: 2px; }
 
-        .feature-list-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: rgba(255, 255, 255, 0.85);
-            font-size: 1rem;
-        }
-
-        .feature-list-item svg {
-            flex-shrink: 0;
-            color: var(--primary);
-        }
-
-        .feature-image {
-            position: relative;
-        }
-
-        .feature-img {
+        .sc-image { position: relative; }
+        .sc-img {
             width: 100%;
             border-radius: 16px;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
             border: 1px solid var(--border);
+            box-shadow: 0 30px 80px rgba(0,0,0,.5);
+            transition: transform .4s, box-shadow .4s;
         }
-
-        .feature-img-float {
+        .sc-image:hover .sc-img {
+            transform: scale(1.02);
+            box-shadow: 0 40px 100px rgba(0,0,0,.6);
+        }
+        .sc-img-glow {
             position: absolute;
-            border-radius: 10px;
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--border);
+            inset: -30px;
+            background: radial-gradient(ellipse at center, rgba(255,85,0,.1) 0%, transparent 65%);
+            pointer-events: none;
         }
 
-        .howto-section {
-            background: var(--bg-secondary);
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .steps-container {
+        /* EGO Score demo */
+        .ego-demo-wrap {
             display: flex;
             flex-direction: column;
-            gap: 80px;
+            gap: 20px;
         }
-
-        .step-item {
-            display: grid;
-            grid-template-columns: 1fr 1.2fr;
-            gap: 60px;
-            align-items: center;
-        }
-
-        .step-item.reverse {
-            grid-template-columns: 1.2fr 1fr;
-        }
-
-        .step-item.reverse .step-content {
-            order: 2;
-        }
-
-        .step-item.reverse .step-image {
-            order: 1;
-        }
-
-        .step-number {
+        .ego-ring-wrap {
             display: flex;
             align-items: center;
-            justify-content: center;
-            width: 70px;
-            height: 70px;
-            background: linear-gradient(135deg, var(--primary), var(--primary-light));
-            border-radius: 50%;
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 20px;
-            box-shadow: 0 10px 30px rgba(255, 85, 0, 0.3);
-        }
-
-        .step-title {
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin-bottom: 16px;
-        }
-
-        .step-desc {
-            font-size: 1.05rem;
-            color: var(--text-muted);
-            line-height: 1.7;
-        }
-
-        .step-image img {
-            width: 100%;
-            border-radius: 16px;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--border);
-        }
-
-        .stats-preview-section {
-            background: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-secondary) 100%);
-        }
-
-        .stats-preview-card {
+            gap: 30px;
             background: var(--bg-card);
             border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 40px;
-            text-align: center;
+            border-radius: var(--radius);
+            padding: 28px 32px;
         }
-
-        .stats-preview-title {
-            font-size: 1.3rem;
-            color: var(--text-muted);
-            margin-bottom: 30px;
-        }
-
-        .stats-grid {
+        .ego-svg-wrap { position: relative; flex-shrink: 0; }
+        .ego-svg-wrap svg { display: block; }
+        .ego-score-val {
+            position: absolute;
+            inset: 0;
             display: flex;
+            flex-direction: column;
+            align-items: center;
             justify-content: center;
-            flex-wrap: wrap;
-            gap: 0;
+            gap: 2px;
         }
-
-        .stat-item {
-            text-align: center;
-            padding: 20px 30px;
-            border-right: 1px solid var(--border);
-        }
-
-        .stat-item:last-child {
-            border-right: none;
-        }
-
-        .stat-label {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 10px;
-        }
-
-        .stat-value {
-            font-size: 2.2rem;
+        .ego-num {
+            font-size: 2rem;
             font-weight: 700;
-            background: linear-gradient(135deg, #fff, var(--primary));
+            background: linear-gradient(135deg, #7fdfff, #2f5bff, #b100ff);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+            line-height: 1;
         }
+        .ego-lbl { font-size: .55rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+        .ego-info { flex: 1; }
+        .ego-info-title { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+        .ego-info-desc { font-size: .85rem; color: var(--muted2); line-height: 1.6; }
 
-        .verdicts-grid {
+        .ego-score-scale {
             display: flex;
-            gap: 16px;
-            margin-top: 40px;
+            gap: 6px;
+            flex-direction: column;
+        }
+        .ego-scale-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #7fdfff 0%, #2f5bff 50%, #b100ff 100%);
+            width: 100%;
+        }
+        .ego-scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: .7rem;
+            color: var(--muted);
         }
 
-        .verdict-card {
-            background: var(--bg-card);
+        /* Win prob demo */
+        .winprob-demo {
+            background: var(--bg-card2);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
+            border-radius: var(--radius);
+            padding: 22px 24px;
+            margin-top: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .winprob-label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .winprob-row { display: flex; align-items: center; gap: 12px; }
+        .winprob-team { width: 85px; font-size: .82rem; color: rgba(255,255,255,.65); flex-shrink: 0; }
+        .winprob-bar-wrap { flex: 1; height: 8px; background: rgba(255,255,255,.06); border-radius: 4px; overflow: hidden; }
+        .winprob-bar { height: 100%; border-radius: 4px; width: 0; }
+        .winprob-bar.team-a { background: linear-gradient(90deg, var(--orange), var(--orange-light)); }
+        .winprob-bar.team-b { background: rgba(255,255,255,.15); }
+        .winprob-pct { width: 34px; text-align: right; font-size: .85rem; font-weight: 700; flex-shrink: 0; }
+
+        /* Verdict cards */
+        .verdicts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+        .verdict {
+            flex: 1 1 calc(20% - 12px);
+            min-width: 100px;
+            background: var(--bg-card2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px 12px;
             text-align: center;
-            transition: all 0.3s ease;
-            min-width: 0;
-            flex: 1;
+            transition: transform .3s, border-color .3s;
         }
+        .verdict:hover { transform: translateY(-4px); border-color: var(--border-hover); }
+        .verdict-dot { width: 10px; height: 10px; border-radius: 50%; margin: 0 auto 10px; }
+        .verdict-name { font-size: .8rem; font-weight: 700; }
 
-        .verdict-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        /* Info / warning boxes */
+        .info-box {
+            background: rgba(255,85,0,.06);
+            border: 1px solid rgba(255,85,0,.2);
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 22px;
+            font-size: .88rem;
+            color: rgba(255,255,255,.5);
+            line-height: 1.6;
         }
-
-        .verdict-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            margin: 0 auto 12px;
+        .info-box-icon { flex-shrink: 0; font-size: .95rem; margin-top: 1px; }
+        .warning-box {
+            background: rgba(255,193,7,.07);
+            border: 1px solid rgba(255,193,7,.25);
+            border-radius: var(--radius);
+            padding: 22px 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            max-width: 800px;
+            margin: 60px auto 0;
         }
+        .warning-icon { font-size: 1.3rem; flex-shrink: 0; }
+        .warning-text { color: rgba(255,193,7,.85); font-size: .9rem; line-height: 1.6; }
 
-        .verdict-name {
-            font-size: 0.85rem;
-            font-weight: 700;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .match-count-highlight {
-            background: linear-gradient(135deg, rgba(255, 85, 0, 0.08) 0%, rgba(255, 140, 0, 0.05) 100%);
-            border: 1px solid rgba(255, 85, 0, 0.25);
+        /* Match count highlight */
+        .match-count-banner {
+            background: linear-gradient(135deg, rgba(255,85,0,.07), rgba(255,140,0,.04));
+            border: 1px solid rgba(255,85,0,.22);
             border-radius: 20px;
-            padding: 30px 40px;
+            padding: 30px 38px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 40px;
             margin: 80px 0;
         }
+        .mcb-content { display: flex; align-items: flex-start; gap: 18px; flex: 1; }
+        .mcb-icon { font-size: 2.2rem; flex-shrink: 0; }
+        .mcb-title { font-size: 1.2rem; font-weight: 700; color: var(--orange); margin-bottom: 8px; }
+        .mcb-desc { font-size: .95rem; color: var(--muted2); line-height: 1.6; }
+        .mcb-desc strong { color: var(--text); }
+        .mcb-image img { max-width: 270px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 15px 40px rgba(0,0,0,.4); }
 
-        .match-count-content {
-            display: flex;
-            align-items: flex-start;
-            gap: 20px;
-            flex: 1;
-        }
-
-        .match-count-icon {
-            font-size: 2.5rem;
-            flex-shrink: 0;
-        }
-
-        .match-count-text {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .match-count-title {
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: var(--primary);
-        }
-
-        .match-count-desc {
-            font-size: 1rem;
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
-
-        .match-count-desc strong {
-            color: var(--text);
-        }
-
-        .match-count-image {
-            flex-shrink: 0;
-        }
-
-        .match-count-image img {
-            max-width: 280px;
-            border-radius: 12px;
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--border);
-        }
-
-        @media (max-width: 768px) {
-            .match-count-highlight {
-                flex-direction: column;
-                padding: 24px;
-                gap: 24px;
-                text-align: center;
-            }
-
-            .match-count-content {
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .match-count-image img {
-                max-width: 100%;
-            }
-        }
-
-        .warning-box {
-            background: rgba(255, 193, 7, 0.08);
-            border: 1px solid rgba(255, 193, 7, 0.3);
-            border-radius: 16px;
-            padding: 24px;
-            display: flex;
-            align-items: flex-start;
-            gap: 16px;
-            max-width: 800px;
-            margin: 60px auto 0;
-        }
-
-        .warning-icon {
-            font-size: 1.5rem;
-            flex-shrink: 0;
-        }
-
-        .warning-text {
-            color: #ffc107;
-            font-size: 0.95rem;
-            line-height: 1.6;
-        }
-
-        .footer {
-            padding: 60px 0;
+        /* ─── COMMENTS HOW-TO ────────────────────────────────────────────── */
+        .howto-section {
+            background: var(--bg-card);
             border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .steps { display: flex; flex-direction: column; gap: 90px; }
+        .step {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 64px;
+            align-items: center;
+        }
+        .step.rev { direction: rtl; }
+        .step.rev > * { direction: ltr; }
+        .step-num {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--orange), var(--orange-light));
+            border-radius: 50%;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 28px var(--orange-glow);
+        }
+        .step-title { font-size: 1.7rem; font-weight: 700; margin-bottom: 14px; }
+        .step-desc { font-size: 1rem; color: var(--muted2); line-height: 1.75; }
+        .step-img-wrap img {
+            width: 100%;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 25px 70px rgba(0,0,0,.5);
+        }
+
+        /* ─── STATS SECTION ─────────────────────────────────────────────── */
+        .stats-section {
+            background: linear-gradient(180deg, var(--bg) 0%, var(--bg-card) 100%);
+        }
+        .stats-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 44px;
             text-align: center;
         }
-
-        .footer-logo {
-            width: 60px;
-            height: 60px;
-            margin: 0 auto 20px;
-        }
-
-        .footer-logo svg {
-            width: 100%;
-            height: 100%;
-        }
-
-        .footer-thanks {
-            font-size: 1.3rem;
-            color: var(--primary);
-            margin-bottom: 30px;
-        }
-
-        .footer-links {
+        .stats-card-title { font-size: 1.15rem; color: var(--muted2); margin-bottom: 32px; }
+        .stats-row {
             display: flex;
             justify-content: center;
-            gap: 40px;
             flex-wrap: wrap;
-            margin-bottom: 30px;
+        }
+        .stat-col {
+            text-align: center;
+            padding: 18px 32px;
+            border-right: 1px solid var(--border);
+        }
+        .stat-col:last-child { border-right: none; }
+        .stat-col-label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .stat-col-val {
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, var(--orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
+        /* ─── INSTALL CTA ────────────────────────────────────────────────── */
+        .cta-section {
+            padding: 130px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .cta-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 700px;
+            height: 500px;
+            background: radial-gradient(ellipse at center, rgba(255,85,0,.1) 0%, transparent 65%);
+            pointer-events: none;
+        }
+        .cta-badge { margin-bottom: 20px; }
+        .cta-title {
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 18px;
+        }
+        .cta-title span { color: var(--orange); }
+        .cta-desc { font-size: 1.1rem; color: var(--muted2); max-width: 520px; margin: 0 auto 40px; line-height: 1.7; }
+        .cta-buttons { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+        .cta-note { margin-top: 18px; font-size: .85rem; color: var(--muted); }
+
+        /* ─── FOOTER ────────────────────────────────────────────────────── */
+        .footer {
+            padding: 60px 0 40px;
+            border-top: 1px solid var(--border);
+        }
+        .footer-inner {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+        .footer-brand { max-width: 280px; }
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+        .footer-logo svg { width: 30px; height: 30px; }
+        .footer-logo em { color: var(--orange); font-style: normal; }
+        .footer-tagline { font-size: .88rem; color: var(--muted2); line-height: 1.6; }
+        .footer-col-title { font-size: .75rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 16px; font-weight: 700; }
+        .footer-links { display: flex; flex-direction: column; gap: 10px; }
         .footer-link {
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.3s ease;
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 1rem;
+            color: var(--muted2);
+            font-size: .9rem;
+            transition: color .25s;
+        }
+        .footer-link:hover { color: var(--orange); }
+        .footer-bottom {
+            border-top: 1px solid var(--border);
+            padding-top: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: .82rem;
+            color: var(--muted);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .footer-bottom a { color: var(--orange); }
+        .footer-bottom a:hover { text-decoration: underline; }
+
+        /* ─── DIVIDER ────────────────────────────────────────────────────── */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+            margin: 0;
         }
 
-        .footer-link:hover {
-            color: var(--primary);
-        }
-
-        .footer-credit {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        .footer-credit a {
-            color: var(--primary);
-            text-decoration: none;
-        }
-
+        /* ─── MEDIA QUERIES ──────────────────────────────────────────────── */
         @media (max-width: 1024px) {
-            .hero-content {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
+            .hero-content { grid-template-columns: 1fr; text-align: center; }
+            .hero-text { order: 1; }
+            .hero-visual { order: 2; max-width: 480px; margin: 0 auto; }
+            .hero-cta { justify-content: center; }
+            .hero-desc { margin: 0 auto 36px; }
+            .hero-float { display: none; }
 
-            .hero-text {
-                order: 1;
-            }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
 
-            .hero-image {
-                order: 2;
-                max-width: 500px;
-                margin: 0 auto;
-            }
+            .showcase, .showcase.rev { grid-template-columns: 1fr; gap: 40px; direction: ltr; }
+            .step, .step.rev { grid-template-columns: 1fr; gap: 32px; direction: ltr; }
 
-            .hero-cta {
-                justify-content: center;
-            }
+            .match-count-banner { flex-direction: column; padding: 26px; gap: 20px; }
+            .mcb-content { flex-direction: column; align-items: center; text-align: center; }
+            .mcb-image img { max-width: 100%; }
 
-            .hero-float-card {
-                display: none;
-            }
-
-            .feature-showcase,
-            .feature-showcase.reverse {
-                grid-template-columns: 1fr;
-                gap: 40px;
-                direction: ltr;
-            }
-
-            .step-item,
-            .step-item.reverse {
-                grid-template-columns: 1fr;
-                gap: 30px;
-            }
-
-            .step-item .step-content,
-            .step-item.reverse .step-content {
-                order: 1;
-            }
-
-            .step-item .step-image,
-            .step-item.reverse .step-image {
-                order: 2;
-            }
-
-            .verdicts-grid {
-                flex-wrap: wrap;
-            }
-            
-            .verdict-card {
-                flex: 1 1 calc(33.333% - 12px);
-                min-width: 120px;
-            }
+            .footer-inner { flex-wrap: wrap; }
         }
 
         @media (max-width: 768px) {
-            .hero-title {
-                font-size: 2.5rem;
-            }
-
-            .section-title {
-                font-size: 2rem;
-            }
-
-            .feature-title,
-            .step-title {
-                font-size: 1.5rem;
-            }
-
-            .stats-grid {
-                flex-direction: column;
-            }
-
-            .stat-item {
-                border-right: none;
-                border-bottom: 1px solid var(--border);
-                padding: 16px;
-            }
-
-            .stat-item:last-child {
-                border-bottom: none;
-            }
-
-            .verdict-card {
-                flex: 1 1 calc(50% - 8px);
-            }
-
-            .footer-links {
-                flex-direction: column;
-                gap: 20px;
-            }
+            .nav-links { display: none; }
+            .features-grid { grid-template-columns: 1fr; }
+            .verdicts { flex-wrap: wrap; }
+            .verdict { flex: 1 1 calc(33% - 8px); }
+            .stats-row { flex-direction: column; }
+            .stat-col { border-right: none; border-bottom: 1px solid var(--border); }
+            .stat-col:last-child { border-bottom: none; }
+            .footer-inner { flex-direction: column; }
+            .footer-bottom { flex-direction: column; text-align: center; }
+            .section { padding: 80px 0; }
         }
 
         @media (max-width: 480px) {
-            .hero-title {
-                font-size: 2rem;
-            }
-
-            .btn {
-                width: 100%;
-                justify-content: center;
-            }
-
-            .verdict-card {
-                flex: 1 1 100%;
-            }
+            .hero-title { font-size: 2.2rem; }
+            .btn { width: 100%; justify-content: center; }
+            .hero-cta { flex-direction: column; }
+            .cta-buttons { flex-direction: column; align-items: center; }
+            .verdict { flex: 1 1 calc(50% - 8px); }
         }
     </style>
 </head>
 <body>
-    <div class="preloader">
+
+    <!-- ─── PRELOADER ──────────────────────────────────────────────── -->
+    <div class="preloader" id="preloader">
         <div class="preloader-logo">
             <svg viewBox="0 0 235 235" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="117.5" cy="117.5" r="117.5" fill="white"/>
                 <path d="M225.875 73.0165C189.01 58.1821 149.151 73.4387 118.969 95.4883L133.638 92.2571C152.328 88.6036 171.476 87.2634 190.478 89.1911C200.319 90.1825 210.068 92.0919 219.707 94.1848C219.872 94.8641 219.578 94.6622 219.339 94.8458C217.393 96.388 209.884 100.06 209.003 101.529C201.053 138.761 175.02 173.057 135.767 179.556C106.374 184.421 82.9292 174.984 56.6202 164.006C56.0694 163.785 54.7475 163.638 54.9311 162.904C71.6749 165.015 87.2253 172.414 103.877 174.893C147.095 181.355 182.529 156.074 191.598 113.793C191.929 112.25 193.655 103.383 193.141 102.667C183.539 101.125 173.606 100.592 163.894 101.216C171.991 120.439 165.638 143.957 149.17 156.552C137.236 165.676 122.2 168.118 107.861 163.565C87.1335 156.974 73.2538 135.236 77.3846 113.554C72.1339 116.143 66.0202 118.878 61.5405 122.679C57.0975 126.424 55.9042 129.453 57.171 135.255C58.9518 143.351 64.6616 148.731 70.1878 154.404C58.603 153.559 51.0757 145.499 43.6034 137.678C38.2975 148.088 28.8241 154.844 18.4878 159.691C24.73 151.338 32.2757 143.259 33.1385 132.281C29.9807 130.426 26.4007 129.123 23.2061 127.213C15.6237 122.66 11.2725 116.602 9.08777 107.991C12.0436 110.286 17.6065 115.115 21.4987 114.968C24.6932 114.839 28.9159 111.516 31.5046 109.699C38.7932 104.613 45.6964 98.9583 53.0585 93.9462C81.2585 74.7239 111.515 61.1012 145.571 56.0524C173.257 51.9399 204.285 53.1516 225.857 73.0348L225.875 73.0165ZM149.519 103.86L148.307 104.246L113.149 128.664L91.7968 122.66L91.3745 123.082C96.3132 128.315 101.307 133.529 106.209 138.798C108.853 141.625 111.294 144.71 113.975 147.482C114.544 148.07 116.637 150.456 117.316 150.254L149.519 103.86Z" fill="black"/>
-                <path class="preloader-check" d="M149.519 103.859L117.316 150.254C116.637 150.455 114.544 148.087 113.975 147.481C111.276 144.709 108.834 141.625 106.209 138.797C101.307 133.528 96.3133 128.314 91.3746 123.082L91.7969 122.659L113.149 128.663L148.307 104.245L149.519 103.859Z" fill="#FF5500"/>
+                <path d="M149.519 103.859L117.316 150.254C116.637 150.455 114.544 148.087 113.975 147.481C111.276 144.709 108.834 141.625 106.209 138.797C101.307 133.528 96.3133 128.314 91.3746 123.082L91.7969 122.659L113.149 128.663L148.307 104.245L149.519 103.859Z" fill="#FF5500"/>
             </svg>
         </div>
         <div class="preloader-text">Faceit <span>EGO</span> Enhancer</div>
-        <div class="preloader-bar">
-            <div class="preloader-progress"></div>
-        </div>
-        <div class="preloader-percent">0%</div>
+        <div class="preloader-bar"><div class="preloader-progress" id="preloaderBar"></div></div>
+        <div class="preloader-percent" id="preloaderPct">0%</div>
     </div>
 
+    <!-- ─── OVERLAYS ───────────────────────────────────────────────── -->
+    <div class="bg-grid"></div>
+
+    <!-- ─── SMOOTH WRAPPER ─────────────────────────────────────────── -->
     <div id="smooth-wrapper">
         <div id="smooth-content">
-            <div class="main-content">
-                <div class="bg-pattern" data-speed="0.5"></div>
+            <div class="main-content" id="mainContent">
 
+                <!-- ─── NAV ────────────────────────────────────────── -->
+                <nav class="nav" id="mainNav">
+                    <div class="container">
+                        <div class="nav-inner">
+                            <a href="#" class="nav-logo">
+                                <svg viewBox="0 0 235 235" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="117.5" cy="117.5" r="117.5" fill="white"/>
+                                    <path d="M225.875 73.0165C189.01 58.1821 149.151 73.4387 118.969 95.4883L133.638 92.2571C152.328 88.6036 171.476 87.2634 190.478 89.1911C200.319 90.1825 210.068 92.0919 219.707 94.1848C219.872 94.8641 219.578 94.6622 219.339 94.8458C217.393 96.388 209.884 100.06 209.003 101.529C201.053 138.761 175.02 173.057 135.767 179.556C106.374 184.421 82.9292 174.984 56.6202 164.006C56.0694 163.785 54.7475 163.638 54.9311 162.904C71.6749 165.015 87.2253 172.414 103.877 174.893C147.095 181.355 182.529 156.074 191.598 113.793C191.929 112.25 193.655 103.383 193.141 102.667C183.539 101.125 173.606 100.592 163.894 101.216C171.991 120.439 165.638 143.957 149.17 156.552C137.236 165.676 122.2 168.118 107.861 163.565C87.1335 156.974 73.2538 135.236 77.3846 113.554C72.1339 116.143 66.0202 118.878 61.5405 122.679C57.0975 126.424 55.9042 129.453 57.171 135.255C58.9518 143.351 64.6616 148.731 70.1878 154.404C58.603 153.559 51.0757 145.499 43.6034 137.678C38.2975 148.088 28.8241 154.844 18.4878 159.691C24.73 151.338 32.2757 143.259 33.1385 132.281C29.9807 130.426 26.4007 129.123 23.2061 127.213C15.6237 122.66 11.2725 116.602 9.08777 107.991C12.0436 110.286 17.6065 115.115 21.4987 114.968C24.6932 114.839 28.9159 111.516 31.5046 109.699C38.7932 104.613 45.6964 98.9583 53.0585 93.9462C81.2585 74.7239 111.515 61.1012 145.571 56.0524C173.257 51.9399 204.285 53.1516 225.857 73.0348L225.875 73.0165ZM149.519 103.86L148.307 104.246L113.149 128.664L91.7968 122.66L91.3745 123.082C96.3132 128.315 101.307 133.529 106.209 138.798C108.853 141.625 111.294 144.71 113.975 147.482C114.544 148.07 116.637 150.456 117.316 150.254L149.519 103.86Z" fill="black"/>
+                                    <path d="M149.519 103.859L117.316 150.254C116.637 150.455 114.544 148.087 113.975 147.481C111.276 144.709 108.834 141.625 106.209 138.797C101.307 133.528 96.3133 128.314 91.3746 123.082L91.7969 122.659L113.149 128.663L148.307 104.245L149.519 103.859Z" fill="#FF5500"/>
+                                </svg>
+                                Faceit <em>EGO</em>
+                            </a>
+
+                            <ul class="nav-links">
+                                <li><a href="#features">Features</a></li>
+                                <li><a href="#comments">Comments</a></li>
+                                <li><a href="#stats">Stats</a></li>
+                                <li><a href="https://t.me/evoa_studio" target="_blank">Contacts</a></li>
+                            </ul>
+
+                            <a href="https://chromewebstore.google.com/detail/iabcbcabiglccadhckmpaddefafgbiem" target="_blank" class="btn btn-primary btn-sm nav-cta">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                                Install Free
+                            </a>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- ─── HERO ────────────────────────────────────────── -->
                 <section class="hero">
+                    <canvas class="hero-canvas" id="heroCanvas"></canvas>
+                    <div class="hero-glow-blob hero-glow-blob-1"></div>
+                    <div class="hero-glow-blob hero-glow-blob-2"></div>
+
                     <div class="container">
                         <div class="hero-content">
                             <div class="hero-text">
-                                <div class="hero-badge">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                    </svg>
-                                    Version 1.8.3 — Now Free!
+                                <div class="hero-badge" id="heroBadge">
+                                    <span class="badge-dot"></span>
+                                    Version 2.1.0 &mdash; Free Chrome Extension
                                 </div>
-                                <h1 class="hero-title">
-                                    Faceit <span>EGO</span><br>Enhancer
+                                <h1 class="hero-title" id="heroTitle">
+                                    <span class="line">ELEVATE YOUR</span>
+                                    <span class="line"><span class="accent">FACEIT</span> GAME</span>
                                 </h1>
-                                <p class="hero-desc">
-                                    Enhance your FACEIT CS2 experience with detailed player statistics, 
-                                    performance predictions, and smart position picking.
+                                <p class="hero-desc" id="heroDesc">
+                                    Advanced stats, EGO Score, win probability and smart automation —
+                                    everything a CS2 player needs to dominate on FACEIT.
                                 </p>
-                                <div class="hero-cta">
+                                <div class="hero-cta" id="heroCta">
                                     <a href="https://chromewebstore.google.com/detail/iabcbcabiglccadhckmpaddefafgbiem" target="_blank" class="btn btn-primary">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                                        </svg>
-                                        Install Extension
+                                        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                                        Install Extension — It's Free
                                     </a>
-                                    <a href="https://t.me/evoa_studio" target="_blank" class="btn btn-secondary">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
-                                        </svg>
-                                        Contact Us
+                                    <a href="#features" class="btn btn-ghost">
+                                        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+                                        See All Features
                                     </a>
                                 </div>
                             </div>
-                            <div class="hero-image">
-                                <img src="img/faceit-ego-info.png" alt="Faceit EGO Enhancer" class="hero-img-main">
-                                <img src="img/lobby-player-stats.png" alt="Lobby Stats" class="hero-float-card hero-float-1">
-                                <img src="img/stats-today-yet.png" alt="Today Stats" class="hero-float-card hero-float-2">
+
+                            <div class="hero-visual" id="heroVisual">
+                                <div class="hero-img-wrap">
+                                    <div class="hero-img-glow"></div>
+                                    <img src="img/faceit-ego-info.png" alt="Faceit EGO Enhancer overview" class="hero-img-main">
+                                </div>
+                                <div class="hero-float hero-float-1" id="heroFloat1">
+                                    <img src="img/lobby-player-stats.png" alt="Lobby player statistics">
+                                </div>
+                                <div class="hero-float hero-float-2" id="heroFloat2">
+                                    <img src="img/stats-today-yet.png" alt="Today stats badge">
+                                </div>
                             </div>
                         </div>
                     </div>
                 </section>
 
-                <section class="section" id="lobby-stats">
+                <!-- ─── TICKER ──────────────────────────────────────── -->
+                <div class="ticker-section">
+                    <div class="ticker-track" id="tickerTrack">
+                        <!-- duplicated for seamless loop -->
+                        <div class="ticker-item"><span>EGO Score</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Win Probability</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Lobby Statistics</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Today Performance</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Position Picker</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Player Comments</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Profile Stats</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Match Count 5–100</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Auto Chat Send</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Free Forever</span><span class="dot"></span></div>
+                        <!-- duplicate -->
+                        <div class="ticker-item"><span>EGO Score</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Win Probability</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Lobby Statistics</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Today Performance</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Position Picker</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Player Comments</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Profile Stats</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Match Count 5–100</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Auto Chat Send</span><span class="dot"></span></div>
+                        <div class="ticker-item"><span>Free Forever</span><span class="dot"></span></div>
+                    </div>
+                </div>
+
+                <!-- ─── FEATURES OVERVIEW ───────────────────────────── -->
+                <section class="section" id="features">
                     <div class="container">
-                        <div class="feature-showcase">
-                            <div class="feature-content">
-                                <div class="feature-icon" data-lag="0.1">📊</div>
-                                <span class="feature-tag">NEW FEATURE</span>
-                                <h2 class="feature-title">Lobby Player Statistics</h2>
-                                <p class="feature-desc">
-                                    See detailed statistics for every player directly in the match lobby. 
-                                    Know your teammates and enemies before the game even starts.
+                        <div class="section-header">
+                            <span class="section-badge">All Features</span>
+                            <h2 class="section-title">Everything you need on <span>FACEIT</span></h2>
+                            <p class="section-desc">Six powerful tools injected directly into FACEIT — no third-party sites, no manual lookups.</p>
+                        </div>
+
+                        <div class="features-grid" id="featuresGrid">
+                            <div class="feature-card">
+                                <div class="fc-icon">🎯</div>
+                                <span class="fc-tag">Core</span>
+                                <h3 class="fc-title">EGO Score</h3>
+                                <p class="fc-desc">A single 0–100 metric on every profile. Instantly know a player's real skill level.</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="fc-icon">📊</div>
+                                <span class="fc-tag">New 2.1</span>
+                                <h3 class="fc-title">Win Probability</h3>
+                                <p class="fc-desc">See both teams' calculated win chance before the match starts.</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="fc-icon">📋</div>
+                                <h3 class="fc-title">Lobby Statistics</h3>
+                                <p class="fc-desc">K/D, K/R, ADR, Winrate and more for every player in the lobby.</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="fc-icon">📈</div>
+                                <h3 class="fc-title">Today / Yesterday</h3>
+                                <p class="fc-desc">Daily performance badges — instantly spot who's on a streak and who's tilted.</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="fc-icon">🗺️</div>
+                                <h3 class="fc-title">Position Picker</h3>
+                                <p class="fc-desc">Auto-send your preferred map positions to team chat the moment the map is picked.</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="fc-icon">💬</div>
+                                <h3 class="fc-title">Player Comments</h3>
+                                <p class="fc-desc">Leave private notes on players — see them every time you meet in future matches.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="divider"></div>
+
+                <!-- ─── FEATURE DETAILS ─────────────────────────────── -->
+                <section class="section">
+                    <div class="container">
+
+                        <!-- EGO Score -->
+                        <div class="showcase rev" id="sc-ego">
+                            <div class="sc-content">
+                                <div class="sc-icon">🎯</div>
+                                <span class="sc-tag">Since 2.0</span>
+                                <h2 class="sc-title">Faceit EGO Score</h2>
+                                <p class="sc-desc">
+                                    An advanced 0–100 performance metric displayed on every player profile.
+                                    One number, full picture — no need to dig through match history.
                                 </p>
-                                <div class="feature-list">
-                                    <div class="feature-list-item">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                                        Total matches played & Winrate
+                                <ul class="sc-list">
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Calculated from K/D, K/R, MVP count and Clutch wins
+                                    </li>
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Cyan → Purple → Magenta color gradient (low → high)
+                                    </li>
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Hover tooltip with full score breakdown
+                                    </li>
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Animated ring with the EGO logo in the center
+                                    </li>
+                                </ul>
+
+                                <!-- Animated EGO demo -->
+                                <div class="ego-ring-wrap" style="margin-top:26px;">
+                                    <div class="ego-svg-wrap">
+                                        <svg id="egoSvg" width="110" height="110" viewBox="0 0 110 110">
+                                            <defs>
+                                                <linearGradient id="egoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                    <stop offset="0%"   stop-color="#7FDFFF"/>
+                                                    <stop offset="50%"  stop-color="#2F5BFF"/>
+                                                    <stop offset="100%" stop-color="#B100FF"/>
+                                                </linearGradient>
+                                            </defs>
+                                            <circle cx="55" cy="55" r="46"
+                                                fill="none" stroke="rgba(255,255,255,.06)"
+                                                stroke-width="8"/>
+                                            <circle id="egoArc" cx="55" cy="55" r="46"
+                                                fill="none" stroke="url(#egoGrad)"
+                                                stroke-width="8"
+                                                stroke-linecap="round"
+                                                stroke-dasharray="289"
+                                                stroke-dashoffset="289"
+                                                transform="rotate(-90 55 55)"/>
+                                        </svg>
+                                        <div class="ego-score-val">
+                                            <span class="ego-num" id="egoNumEl">0</span>
+                                            <span class="ego-lbl">EGO</span>
+                                        </div>
                                     </div>
-                                    <div class="feature-list-item">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                                        Average Kills, K/D, K/R, ADR
-                                    </div>
-                                    <div class="feature-list-item">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                                        Color-coded stats (red = low performance)
-                                    </div>
-                                    <div class="feature-list-item">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                                        Fast loading via optimized internal API
+                                    <div class="ego-info">
+                                        <div class="ego-info-title">Live Score Preview</div>
+                                        <p class="ego-info-desc">Score 65 / 100 — strong player. The ring animates on every profile page you visit.</p>
+                                        <div style="margin-top:14px;">
+                                            <div class="ego-scale-bar" id="egoScaleBar"></div>
+                                            <div class="ego-scale-labels"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="feature-image">
-                                <img src="img/full-lobby-profile-card.png" alt="Full Lobby Profile Card" class="feature-img" data-speed="0.95">
+
+                            <div class="sc-image">
+                                <div class="sc-img-glow"></div>
+                                <img src="img/ego-score.png" alt="EGO Score on FACEIT profile" class="sc-img">
                             </div>
                         </div>
 
-                        <div class="match-count-highlight">
-                            <div class="match-count-content">
-                                <div class="match-count-icon">⚙️</div>
-                                <div class="match-count-text">
-                                    <h3 class="match-count-title">Customizable Match Count</h3>
-                                    <p class="match-count-desc">
-                                        Choose how many matches to analyze: <strong>5, 10, 20, 30, 50, 70, or 100</strong>. 
-                                        Adjust directly in the lobby or in extension settings. More matches = more accurate stats.
+                        <!-- Win Probability -->
+                        <div class="showcase" id="sc-win">
+                            <div class="sc-content">
+                                <div class="sc-icon">📊</div>
+                                <span class="sc-tag">New in 2.1</span>
+                                <h2 class="sc-title">Win Probability Analysis</h2>
+                                <p class="sc-desc">
+                                    Before the match even starts, see each team's calculated win chance
+                                    based on real player data. Know the statistical edge — instantly.
+                                </p>
+                                <ul class="sc-list">
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Aggregates K/D, K/R, Winrate and ADR across all 5 players
+                                    </li>
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Weighted and normalised into a clean percentage
+                                    </li>
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Animated progress bars for both teams
+                                    </li>
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Only shown for active matches, not finished ones
+                                    </li>
+                                </ul>
+
+                                <div class="winprob-demo" id="winprobDemo">
+                                    <div class="winprob-label">Example — live lobby</div>
+                                    <div class="winprob-row">
+                                        <span class="winprob-team">Team Alpha</span>
+                                        <div class="winprob-bar-wrap">
+                                            <div class="winprob-bar team-a" id="barA"></div>
+                                        </div>
+                                        <span class="winprob-pct" id="pctA" style="color:var(--orange);">65%</span>
+                                    </div>
+                                    <div class="winprob-row">
+                                        <span class="winprob-team">Team Beta</span>
+                                        <div class="winprob-bar-wrap">
+                                            <div class="winprob-bar team-b" id="barB"></div>
+                                        </div>
+                                        <span class="winprob-pct" id="pctB" style="color:var(--muted);">35%</span>
+                                    </div>
+                                </div>
+                                <div class="info-box">
+                                    <span class="info-box-icon">⚙️</span>
+                                    Win probability can be disabled individually in extension Settings.
+                                </div>
+                            </div>
+                            <div class="sc-image">
+                                <div class="sc-img-glow"></div>
+                                <img src="img/win-probability.png" alt="Win Probability banner in match lobby" class="sc-img">
+                            </div>
+                        </div>
+
+                        <!-- Lobby Stats -->
+                        <div class="showcase rev" id="sc-lobby">
+                            <div class="sc-content">
+                                <div class="sc-icon">📋</div>
+                                <h2 class="sc-title">Lobby Player Statistics</h2>
+                                <p class="sc-desc">
+                                    Detailed stats for every player right inside the match lobby.
+                                    Know your teammates and enemies before the first round even starts.
+                                </p>
+                                <ul class="sc-list">
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Total matches played &amp; Winrate
+                                    </li>
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Average Kills, K/D, K/R and ADR
+                                    </li>
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Color-coded values — red highlights weak stats at a glance
+                                    </li>
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Fast loading via optimized FACEIT API with smart caching
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="sc-image">
+                                <div class="sc-img-glow"></div>
+                                <img src="img/full-lobby-profile-card.png" alt="Full lobby profile card with stats" class="sc-img">
+                            </div>
+                        </div>
+
+                        <!-- Match count banner -->
+                        <div class="match-count-banner" id="mcbEl">
+                            <div class="mcb-content">
+                                <div class="mcb-icon">⚙️</div>
+                                <div>
+                                    <div class="mcb-title">Customizable Match Count</div>
+                                    <p class="mcb-desc">
+                                        Choose how many recent matches to analyze:
+                                        <strong>5, 10, 20, 30, 50, 70 or 100</strong>.
+                                        Adjust directly in the lobby or in extension settings.
+                                        More matches = more accurate averages.
                                     </p>
                                 </div>
                             </div>
-                            <div class="match-count-image">
-                                <img src="img/lobby-count-matches-btn.png" alt="Match Count Selector" data-speed="1.05">
+                            <div class="mcb-image">
+                                <img src="img/lobby-count-matches-btn.png" alt="Match count selector button">
                             </div>
                         </div>
 
-                        <div class="feature-showcase reverse">
-                            <div class="feature-content">
-                                <div class="feature-icon" data-lag="0.1">📈</div>
-                                <h2 class="feature-title">Today/Yesterday Performance</h2>
-                                <p class="feature-desc">
-                                    Get instant performance analysis based on recent games. 
-                                    Know if a player is on a hot streak or having a bad day.
+                        <!-- Today/Yesterday -->
+                        <div class="showcase" id="sc-today">
+                            <div class="sc-content">
+                                <div class="sc-icon">📈</div>
+                                <h2 class="sc-title">Today / Yesterday Performance</h2>
+                                <p class="sc-desc">
+                                    Color-coded performance badges give you an instant read on whether
+                                    a player is on a hot streak or having a rough day.
                                 </p>
-                                <div class="feature-list">
-                                    <div class="feature-list-item">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                                        Analyzes today & yesterday matches
-                                    </div>
-                                    <div class="feature-list-item">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                                        K/D, K/R, Winrate, HS%, Rating
-                                    </div>
-                                    <div class="feature-list-item">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                                        Hover for detailed breakdown
-                                    </div>
-                                </div>
+                                <ul class="sc-list">
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Analyzes today &amp; yesterday matches separately
+                                    </li>
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Shows K/D, K/R, Winrate, HS% and Rating
+                                    </li>
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Hover for full detailed stat breakdown
+                                    </li>
+                                </ul>
 
-                                <div class="verdicts-grid">
-                                    <div class="verdict-card">
-                                        <div class="verdict-dot" style="background: #00e676;"></div>
-                                        <div class="verdict-name" style="color: #00e676;">Very Strong</div>
-                                    </div>
-                                    <div class="verdict-card">
-                                        <div class="verdict-dot" style="background: #4caf50;"></div>
-                                        <div class="verdict-name" style="color: #4caf50;">Consistent</div>
-                                    </div>
-                                    <div class="verdict-card">
-                                        <div class="verdict-dot" style="background: #ffb300;"></div>
-                                        <div class="verdict-name" style="color: #ffb300;">Has Peaks</div>
-                                    </div>
-                                    <div class="verdict-card">
-                                        <div class="verdict-dot" style="background: #ff9800;"></div>
-                                        <div class="verdict-name" style="color: #ff9800;">Inconsistent</div>
-                                    </div>
-                                    <div class="verdict-card">
-                                        <div class="verdict-dot" style="background: #f44336;"></div>
-                                        <div class="verdict-name" style="color: #f44336;">Weak</div>
-                                    </div>
+                                <div class="verdicts" id="verdictsEl">
+                                    <div class="verdict"><div class="verdict-dot" style="background:#00e676;"></div><div class="verdict-name" style="color:#00e676;">Very Strong</div></div>
+                                    <div class="verdict"><div class="verdict-dot" style="background:#4caf50;"></div><div class="verdict-name" style="color:#4caf50;">Consistent</div></div>
+                                    <div class="verdict"><div class="verdict-dot" style="background:#ffb300;"></div><div class="verdict-name" style="color:#ffb300;">Has Peaks</div></div>
+                                    <div class="verdict"><div class="verdict-dot" style="background:#ff9800;"></div><div class="verdict-name" style="color:#ff9800;">Inconsistent</div></div>
+                                    <div class="verdict"><div class="verdict-dot" style="background:#f44336;"></div><div class="verdict-name" style="color:#f44336;">Weak</div></div>
                                 </div>
                             </div>
-                            <div class="feature-image">
-                                <img src="img/stats-today-yet.png" alt="Today/Yesterday Stats" class="feature-img" data-speed="0.9">
+                            <div class="sc-image">
+                                <div class="sc-img-glow"></div>
+                                <img src="img/performance-today.png" alt="Today/Yesterday performance badges in lobby" class="sc-img">
                             </div>
                         </div>
 
-                        <div class="feature-showcase">
-                            <div class="feature-content">
-                                <div class="feature-icon" data-lag="0.1">🗺️</div>
-                                <h2 class="feature-title">Smart Position Picker</h2>
-                                <p class="feature-desc">
-                                    Automatically send your preferred positions to team chat when the map is picked. 
-                                    Never type your positions manually again.
+                        <!-- Position Picker -->
+                        <div class="showcase rev" id="sc-pos">
+                            <div class="sc-content">
+                                <div class="sc-icon">🗺️</div>
+                                <h2 class="sc-title">Smart Position Picker</h2>
+                                <p class="sc-desc">
+                                    Set your preferred positions per map once — the extension auto-sends
+                                    them to match chat the moment the map is picked. Never type it again.
                                 </p>
-                                <div class="feature-list">
-                                    <div class="feature-list-item">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                                        All competitive maps supported
-                                    </div>
-                                    <div class="feature-list-item">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                                        Auto-sends to match chat
-                                    </div>
-                                    <div class="feature-list-item">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                                        Enable/disable per map
-                                    </div>
-                                    <div class="feature-list-item">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                                        Changes save automatically
-                                    </div>
-                                </div>
+                                <ul class="sc-list">
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        All active CS2 competitive maps supported
+                                    </li>
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Auto-sends to match chat on map pick
+                                    </li>
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Enable / disable per map individually
+                                    </li>
+                                    <li class="sc-list-item">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Settings sync and save automatically
+                                    </li>
+                                </ul>
                             </div>
-                            <div class="feature-image">
-                                <img src="img/positions.png" alt="Position Picker" class="feature-img" data-speed="0.95">
+                            <div class="sc-image">
+                                <div class="sc-img-glow"></div>
+                                <img src="img/positions-popup.png" alt="Position picker in extension popup" class="sc-img">
                             </div>
                         </div>
+
                     </div>
                 </section>
 
+                <!-- ─── COMMENTS HOW-TO ─────────────────────────────── -->
                 <section class="section howto-section" id="comments">
                     <div class="container">
                         <div class="section-header">
                             <span class="section-badge">Player Comments</span>
-                            <h2 class="section-title">Leave Notes for Players</h2>
+                            <h2 class="section-title">Leave Notes for <span>Players</span></h2>
                             <p class="section-desc">
-                                Remember toxic players, skilled teammates, or anyone you want to track. 
-                                Your comments will appear when you meet them again.
+                                Remember toxic players, skilled teammates, or anyone worth tracking.
+                                Your notes appear automatically every time you meet them again.
                             </p>
                         </div>
 
-                        <div class="steps-container">
-                            <div class="step-item">
-                                <div class="step-content">
-                                    <div class="step-number">1</div>
+                        <div class="steps">
+                            <div class="step">
+                                <div>
+                                    <div class="step-num">1</div>
                                     <h3 class="step-title">Click the Comment Icon</h3>
                                     <p class="step-desc">
-                                        In the match lobby, find the 💬 icon next to any player's nickname. 
-                                        This icon appears for all players in both teams.
+                                        In the match lobby, find the 💬 icon next to any player's nickname.
+                                        It appears for all 10 players in both teams — just click it.
                                     </p>
                                 </div>
-                                <div class="step-image">
-                                    <img src="img/com-step-1.png" alt="Step 1 - Click comment icon" data-speed="0.9">
+                                <div class="step-img-wrap">
+                                    <img src="img/com-step-1.png" alt="Step 1 — click comment icon">
                                 </div>
                             </div>
 
-                            <div class="step-item reverse">
-                                <div class="step-content">
-                                    <div class="step-number">2</div>
+                            <div class="step rev">
+                                <div>
+                                    <div class="step-num">2</div>
                                     <h3 class="step-title">Write Your Note</h3>
                                     <p class="step-desc">
-                                        A modal window will appear where you can write your comment about the player. 
-                                        This can be anything - their playstyle, communication, or just a reminder.
+                                        A popup appears where you can type any note about the player —
+                                        their playstyle, role preference, communication, or anything else.
                                     </p>
                                 </div>
-                                <div class="step-image">
-                                    <img src="img/com-step-2.png" alt="Step 2 - Write comment" data-speed="0.95">
+                                <div class="step-img-wrap">
+                                    <img src="img/com-step-2.png" alt="Step 2 — write comment">
                                 </div>
                             </div>
 
-                            <div class="step-item">
-                                <div class="step-content">
-                                    <div class="step-number">3</div>
-                                    <h3 class="step-title">See Your Comments</h3>
+                            <div class="step">
+                                <div>
+                                    <div class="step-num">3</div>
+                                    <h3 class="step-title">See It in Every Future Match</h3>
                                     <p class="step-desc">
-                                        Your saved comments will automatically appear under the player's card 
-                                        whenever you meet them in future matches. Never forget a player again!
+                                        Your saved note will automatically appear under the player's card
+                                        in every future match. Manage all comments from the Comments tab.
                                     </p>
                                 </div>
-                                <div class="step-image">
-                                    <img src="img/full-lobby-profile-card.png" alt="Step 3 - See comment in lobby" data-speed="0.9">
+                                <div class="step-img-wrap">
+                                    <img src="img/com-step-3.png" alt="Step 3 — see comment in lobby">
                                 </div>
                             </div>
                         </div>
@@ -1130,555 +1394,452 @@
                         <div class="warning-box">
                             <span class="warning-icon">⚠️</span>
                             <span class="warning-text">
-                                <strong>Note:</strong> May not work correctly if you have statistics enabled from other FACEIT extensions. 
-                                Disable their stats features to avoid conflicts.
+                                <strong>Note:</strong> May not work correctly if you have stats enabled from other FACEIT extensions.
+                                Disable their statistics features to avoid conflicts.
                             </span>
                         </div>
                     </div>
                 </section>
 
-                <section class="section stats-preview-section">
+                <!-- ─── STATS ────────────────────────────────────────── -->
+                <section class="section stats-section" id="stats">
                     <div class="container">
                         <div class="section-header">
-                            <span class="section-badge">Statistics Preview</span>
-                            <h2 class="section-title">Data at Your Fingertips</h2>
-                            <p class="section-desc">
-                                See what statistics are available for every player in the lobby
-                            </p>
+                            <span class="section-badge">Statistics</span>
+                            <h2 class="section-title">Data at Your <span>Fingertips</span></h2>
+                            <p class="section-desc">Every player in the lobby shows these stats, calculated from your chosen match count.</p>
                         </div>
 
-                        <div class="stats-preview-card">
-                            <p class="stats-preview-title">Example player statistics from last 20 matches</p>
-                            <div class="stats-grid">
-                                <div class="stat-item">
-                                    <div class="stat-label">Matches</div>
-                                    <div class="stat-value">847</div>
+                        <div class="stats-card" id="statsCard">
+                            <p class="stats-card-title">Example — player stats from last 20 matches</p>
+                            <div class="stats-row">
+                                <div class="stat-col">
+                                    <div class="stat-col-label">Matches</div>
+                                    <div class="stat-col-val" data-target="847">0</div>
                                 </div>
-                                <div class="stat-item">
-                                    <div class="stat-label">Winrate</div>
-                                    <div class="stat-value">62%</div>
+                                <div class="stat-col">
+                                    <div class="stat-col-label">Winrate</div>
+                                    <div class="stat-col-val" data-target="62" data-suffix="%">0%</div>
                                 </div>
-                                <div class="stat-item">
-                                    <div class="stat-label">Avg. Kills</div>
-                                    <div class="stat-value">20</div>
+                                <div class="stat-col">
+                                    <div class="stat-col-label">Avg. Kills</div>
+                                    <div class="stat-col-val" data-target="20">0</div>
                                 </div>
-                                <div class="stat-item">
-                                    <div class="stat-label">Avg. K/D</div>
-                                    <div class="stat-value">1.25</div>
+                                <div class="stat-col">
+                                    <div class="stat-col-label">Avg. K/D</div>
+                                    <div class="stat-col-val" data-target="1.25" data-decimal="2">0</div>
                                 </div>
-                                <div class="stat-item">
-                                    <div class="stat-label">Avg. K/R</div>
-                                    <div class="stat-value">0.92</div>
+                                <div class="stat-col">
+                                    <div class="stat-col-label">Avg. K/R</div>
+                                    <div class="stat-col-val" data-target="0.92" data-decimal="2">0</div>
                                 </div>
-                                <div class="stat-item">
-                                    <div class="stat-label">ADR</div>
-                                    <div class="stat-value">86.4</div>
+                                <div class="stat-col">
+                                    <div class="stat-col-label">ADR</div>
+                                    <div class="stat-col-val" data-target="86.4" data-decimal="1">0</div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </section>
 
+                <!-- ─── INSTALL CTA ──────────────────────────────────── -->
+                <section class="cta-section" id="install">
+                    <div class="cta-glow"></div>
+                    <div class="container">
+                        <span class="section-badge cta-badge">Get Started</span>
+                        <h2 class="cta-title">
+                            Level up your<br><span>FACEIT experience</span>
+                        </h2>
+                        <p class="cta-desc">
+                            Install in one click. No account needed. 100% free.
+                            Works instantly on any FACEIT page.
+                        </p>
+                        <div class="cta-buttons">
+                            <a href="https://chromewebstore.google.com/detail/iabcbcabiglccadhckmpaddefafgbiem" target="_blank" class="btn btn-primary">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                                Add to Chrome — Free
+                            </a>
+                            <a href="https://www.donationalerts.com/r/l1beri" target="_blank" class="btn btn-ghost">
+                                ❤️ Support the project
+                            </a>
+                        </div>
+                        <p class="cta-note">Chrome Web Store · Version 2.1.0 · evoa.studio</p>
+                    </div>
+                </section>
+
+                <!-- ─── FOOTER ───────────────────────────────────────── -->
                 <footer class="footer">
                     <div class="container">
-                        <div class="footer-logo">
-                            <svg viewBox="0 0 235 235" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="117.5" cy="117.5" r="117.5" fill="white"/>
-                                <path d="M225.875 73.0165C189.01 58.1821 149.151 73.4387 118.969 95.4883L133.638 92.2571C152.328 88.6036 171.476 87.2634 190.478 89.1911C200.319 90.1825 210.068 92.0919 219.707 94.1848C219.872 94.8641 219.578 94.6622 219.339 94.8458C217.393 96.388 209.884 100.06 209.003 101.529C201.053 138.761 175.02 173.057 135.767 179.556C106.374 184.421 82.9292 174.984 56.6202 164.006C56.0694 163.785 54.7475 163.638 54.9311 162.904C71.6749 165.015 87.2253 172.414 103.877 174.893C147.095 181.355 182.529 156.074 191.598 113.793C191.929 112.25 193.655 103.383 193.141 102.667C183.539 101.125 173.606 100.592 163.894 101.216C171.991 120.439 165.638 143.957 149.17 156.552C137.236 165.676 122.2 168.118 107.861 163.565C87.1335 156.974 73.2538 135.236 77.3846 113.554C72.1339 116.143 66.0202 118.878 61.5405 122.679C57.0975 126.424 55.9042 129.453 57.171 135.255C58.9518 143.351 64.6616 148.731 70.1878 154.404C58.603 153.559 51.0757 145.499 43.6034 137.678C38.2975 148.088 28.8241 154.844 18.4878 159.691C24.73 151.338 32.2757 143.259 33.1385 132.281C29.9807 130.426 26.4007 129.123 23.2061 127.213C15.6237 122.66 11.2725 116.602 9.08777 107.991C12.0436 110.286 17.6065 115.115 21.4987 114.968C24.6932 114.839 28.9159 111.516 31.5046 109.699C38.7932 104.613 45.6964 98.9583 53.0585 93.9462C81.2585 74.7239 111.515 61.1012 145.571 56.0524C173.257 51.9399 204.285 53.1516 225.857 73.0348L225.875 73.0165ZM149.519 103.86L148.307 104.246L113.149 128.664L91.7968 122.66L91.3745 123.082C96.3132 128.315 101.307 133.529 106.209 138.798C108.853 141.625 111.294 144.71 113.975 147.482C114.544 148.07 116.637 150.456 117.316 150.254L149.519 103.86Z" fill="black"/>
-                                <path d="M149.519 103.859L117.316 150.254C116.637 150.455 114.544 148.087 113.975 147.481C111.276 144.709 108.834 141.625 106.209 138.797C101.307 133.528 96.3133 128.314 91.3746 123.082L91.7969 122.659L113.149 128.663L148.307 104.245L149.519 103.859Z" fill="#FF5500"/>
-                            </svg>
+                        <div class="footer-inner">
+                            <div class="footer-brand">
+                                <div class="footer-logo">
+                                    <svg viewBox="0 0 235 235" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="117.5" cy="117.5" r="117.5" fill="white"/>
+                                        <path d="M225.875 73.0165C189.01 58.1821 149.151 73.4387 118.969 95.4883L133.638 92.2571C152.328 88.6036 171.476 87.2634 190.478 89.1911C200.319 90.1825 210.068 92.0919 219.707 94.1848C219.872 94.8641 219.578 94.6622 219.339 94.8458C217.393 96.388 209.884 100.06 209.003 101.529C201.053 138.761 175.02 173.057 135.767 179.556C106.374 184.421 82.9292 174.984 56.6202 164.006C56.0694 163.785 54.7475 163.638 54.9311 162.904C71.6749 165.015 87.2253 172.414 103.877 174.893C147.095 181.355 182.529 156.074 191.598 113.793C191.929 112.25 193.655 103.383 193.141 102.667C183.539 101.125 173.606 100.592 163.894 101.216C171.991 120.439 165.638 143.957 149.17 156.552C137.236 165.676 122.2 168.118 107.861 163.565C87.1335 156.974 73.2538 135.236 77.3846 113.554C72.1339 116.143 66.0202 118.878 61.5405 122.679C57.0975 126.424 55.9042 129.453 57.171 135.255C58.9518 143.351 64.6616 148.731 70.1878 154.404C58.603 153.559 51.0757 145.499 43.6034 137.678C38.2975 148.088 28.8241 154.844 18.4878 159.691C24.73 151.338 32.2757 143.259 33.1385 132.281C29.9807 130.426 26.4007 129.123 23.2061 127.213C15.6237 122.66 11.2725 116.602 9.08777 107.991C12.0436 110.286 17.6065 115.115 21.4987 114.968C24.6932 114.839 28.9159 111.516 31.5046 109.699C38.7932 104.613 45.6964 98.9583 53.0585 93.9462C81.2585 74.7239 111.515 61.1012 145.571 56.0524C173.257 51.9399 204.285 53.1516 225.857 73.0348L225.875 73.0165ZM149.519 103.86L148.307 104.246L113.149 128.664L91.7968 122.66L91.3745 123.082C96.3132 128.315 101.307 133.529 106.209 138.798C108.853 141.625 111.294 144.71 113.975 147.482C114.544 148.07 116.637 150.456 117.316 150.254L149.519 103.86Z" fill="black"/>
+                                        <path d="M149.519 103.859L117.316 150.254C116.637 150.455 114.544 148.087 113.975 147.481C111.276 144.709 108.834 141.625 106.209 138.797C101.307 133.528 96.3133 128.314 91.3746 123.082L91.7969 122.659L113.149 128.663L148.307 104.245L149.519 103.859Z" fill="#FF5500"/>
+                                    </svg>
+                                    Faceit <em>EGO</em> Enhancer
+                                </div>
+                                <p class="footer-tagline">A free Chrome extension that supercharges your FACEIT CS2 experience with advanced stats and smart tools.</p>
+                            </div>
+
+                            <div>
+                                <div class="footer-col-title">Links</div>
+                                <div class="footer-links">
+                                    <a href="https://chromewebstore.google.com/detail/iabcbcabiglccadhckmpaddefafgbiem" target="_blank" class="footer-link">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                                        Chrome Web Store
+                                    </a>
+                                    <a href="https://t.me/evoa_studio" target="_blank" class="footer-link">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+                                        Telegram: @evoa_studio
+                                    </a>
+                                    <a href="https://www.donationalerts.com/r/l1beri" target="_blank" class="footer-link">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg>
+                                        Support / Donate
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="footer-col-title">Legal</div>
+                                <div class="footer-links">
+                                    <a href="privacy-policy.html" target="_blank" class="footer-link">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                                        Privacy Policy
+                                    </a>
+                                </div>
+                            </div>
                         </div>
-                        <p class="footer-thanks">Thank you for using Faceit EGO Enhancer! 🙏</p>
-                        <div class="footer-links">
-                            <a href="https://chromewebstore.google.com/detail/iabcbcabiglccadhckmpaddefafgbiem" target="_blank" class="footer-link">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                                </svg>
-                                Chrome Web Store
-                            </a>
-                            <a href="https://t.me/evoa_studio" target="_blank" class="footer-link">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
-                                </svg>
-                                Telegram: @evoa_studio
-                            </a>
-                            <a href="privacy-policy.html" target="_blank" class="footer-link">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
-                                </svg>
-                                Privacy Policy
-                            </a>
+
+                        <div class="footer-bottom">
+                            <span>&copy; 2025 <a href="https://evoa.studio/" target="_blank">evoa.studio</a>. All rights reserved.</span>
+                            <span>Faceit EGO Enhancer v2.1.0 — Free Chrome Extension</span>
                         </div>
-                        <p class="footer-credit">
-                            Created by <a href="https://evoa.studio/" target="_blank">evoa.studio</a>
-                        </p>
                     </div>
                 </footer>
-            </div>
-        </div>
-    </div>
 
+            </div><!-- /.main-content -->
+        </div><!-- /#smooth-content -->
+    </div><!-- /#smooth-wrapper -->
+
+    <!-- ─── SCRIPTS ────────────────────────────────────────────────── -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollSmoother.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
 
     <script>
-        gsap.registerPlugin(ScrollTrigger, ScrollSmoother, ScrollToPlugin);
+    gsap.registerPlugin(ScrollTrigger, ScrollSmoother, ScrollToPlugin);
 
-        let smoother = null;
+    /* ─── PRELOADER ─────────────────────────────────────────────── */
+    const preloader     = document.getElementById('preloader');
+    const preloaderBar  = document.getElementById('preloaderBar');
+    const preloaderPct  = document.getElementById('preloaderPct');
+    const preloaderText = document.querySelector('.preloader-text');
+    const preloaderLogo = document.querySelector('.preloader-logo');
+    const mainContent   = document.getElementById('mainContent');
 
-        const preloader = document.querySelector('.preloader');
-        const preloaderLogo = document.querySelector('.preloader-logo');
-        const preloaderText = document.querySelector('.preloader-text');
-        const preloaderProgress = document.querySelector('.preloader-progress');
-        const preloaderPercent = document.querySelector('.preloader-percent');
-        const mainContent = document.querySelector('.main-content');
+    const preloaderTl = gsap.timeline();
+    preloaderTl
+        .from(preloaderLogo, { scale: 0, rotation: -180, duration: .9, ease: 'back.out(1.7)' })
+        .to(preloaderText, { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, '-=.3')
+        .to(preloaderPct, { opacity: 1, duration: .3 }, '-=.2');
 
-        let progress = 0;
-        const images = document.querySelectorAll('img');
-        let loadedImages = 0;
-        const totalImages = images.length;
+    function setProgress(val) {
+        gsap.to(preloaderBar, { width: val + '%', duration: .3, ease: 'power2.out' });
+        preloaderPct.textContent = Math.round(val) + '%';
+    }
 
-        const preloaderTl = gsap.timeline();
+    const imgs = document.querySelectorAll('img');
+    let loaded = 0;
+    imgs.forEach(img => {
+        const done = () => { loaded++; setProgress(Math.min(loaded / Math.max(imgs.length, 1) * 100, 95)); };
+        if (img.complete) done(); else { img.addEventListener('load', done); img.addEventListener('error', done); }
+    });
 
-        preloaderTl
-            .from(preloaderLogo, {
-                scale: 0,
-                rotation: -180,
-                duration: 0.8,
-                ease: "back.out(1.7)"
+    window.addEventListener('load', () => {
+        setProgress(100);
+        setTimeout(launchSite, 500);
+    });
+
+    function launchSite() {
+        const smoother = ScrollSmoother.create({
+            wrapper: '#smooth-wrapper',
+            content: '#smooth-content',
+            smooth: 1.3,
+            effects: true,
+            smoothTouch: 0.1
+        });
+
+        const exitTl = gsap.timeline({
+            onComplete: () => { preloader.style.display = 'none'; ScrollTrigger.refresh(); }
+        });
+        exitTl
+            .to(preloaderPct,  { opacity: 0, duration: .2 })
+            .to('.preloader-bar', { opacity: 0, duration: .2 }, '-=.1')
+            .to(preloaderText, { opacity: 0, y: -20, duration: .3 }, '-=.1')
+            .to(preloaderLogo, { scale: .5, opacity: 0, duration: .4, ease: 'power2.in' }, '-=.2')
+            .add(() => {
+                document.getElementById('smooth-wrapper').classList.add('ready');
+                gsap.set(mainContent, { opacity: 1, visibility: 'visible' });
+                initAnimations(smoother);
             })
-            .to(preloaderText, {
-                opacity: 1,
-                y: 0,
-                duration: 0.5,
-                ease: "power2.out"
-            }, "-=0.3")
-            .to(preloaderPercent, {
-                opacity: 1,
-                duration: 0.3
-            }, "-=0.2");
+            .to(preloader, { yPercent: -100, duration: .9, ease: 'power4.inOut' }, '-=.1');
+    }
 
-        function updateProgress(value) {
-            gsap.to(preloaderProgress, {
-                width: value + '%',
-                duration: 0.3,
-                ease: "power2.out"
+    if (document.readyState === 'complete') window.dispatchEvent(new Event('load'));
+
+    /* ─── HERO CANVAS PARTICLES ─────────────────────────────────── */
+    (function() {
+        const canvas = document.getElementById('heroCanvas');
+        const ctx    = canvas.getContext('2d');
+        let   particles = [];
+        let   mouse = { x: -9999, y: -9999 };
+
+        function resize() {
+            canvas.width  = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        canvas.parentElement.addEventListener('mousemove', e => {
+            const r = canvas.getBoundingClientRect();
+            mouse.x = e.clientX - r.left;
+            mouse.y = e.clientY - r.top;
+        });
+
+        for (let i = 0; i < 70; i++) {
+            particles.push({
+                x:  Math.random() * canvas.width,
+                y:  Math.random() * canvas.height,
+                r:  Math.random() * 1.8 + .4,
+                vx: (Math.random() - .5) * .25,
+                vy: (Math.random() - .5) * .25,
+                op: Math.random() * .3 + .07
             });
-            preloaderPercent.textContent = Math.round(value) + '%';
         }
 
-        function imageLoaded() {
-            loadedImages++;
-            const percent = (loadedImages / totalImages) * 100;
-            updateProgress(Math.min(percent, 95));
-        }
+        (function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                /* subtle mouse repulsion */
+                const dx = p.x - mouse.x, dy = p.y - mouse.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 120) {
+                    p.vx += dx / dist * .04;
+                    p.vy += dy / dist * .04;
+                }
+                p.vx *= .995; p.vy *= .995;
+                p.x  += p.vx; p.y  += p.vy;
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width)  p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
 
-        images.forEach(img => {
-            if (img.complete) {
-                imageLoaded();
-            } else {
-                img.addEventListener('load', imageLoaded);
-                img.addEventListener('error', imageLoaded);
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,85,0,${p.op})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(animate);
+        })();
+    })();
+
+    /* ─── MAIN ANIMATIONS ───────────────────────────────────────── */
+    function initAnimations(smoother) {
+
+        /* — NAV scroll behaviour ——————————————————————————————— */
+        const nav = document.getElementById('mainNav');
+        ScrollTrigger.create({
+            start: 80,
+            onEnter:      () => nav.classList.add('scrolled'),
+            onLeaveBack:  () => nav.classList.remove('scrolled')
+        });
+
+        /* smooth scroll for nav links */
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', e => {
+                const target = document.querySelector(a.getAttribute('href'));
+                if (target) {
+                    e.preventDefault();
+                    smoother.scrollTo(target, true, 'top 80px');
+                }
+            });
+        });
+
+        /* — HERO entrance ————————————————————————————————————— */
+        const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        heroTl
+            .to('#heroBadge',   { opacity: 1, y: 0,    duration: .7 })
+            .to('#heroTitle',   { opacity: 1, y: 0,    duration: .8 }, '-=.4')
+            .to('#heroDesc',    { opacity: 1, y: 0,    duration: .7 }, '-=.5')
+            .to('#heroCta',     { opacity: 1, y: 0,    duration: .6 }, '-=.4')
+            .to('#heroVisual',  { opacity: 1, x: 0, scale: 1, duration: 1, ease: 'power2.out' }, '-=.8')
+            .to('#heroFloat1',  { opacity: 1, x: 0, y: 0,     duration: .8 }, '-=.5')
+            .to('#heroFloat2',  { opacity: 1, x: 0, y: 0,     duration: .8 }, '-=.65');
+
+        gsap.set('#heroVisual',  { x: 60, scale: .95 });
+        gsap.set('#heroFloat1',  { x: -60, y: 40 });
+        gsap.set('#heroFloat2',  { x: 60,  y: -30 });
+
+        /* floating animation on hero cards */
+        gsap.to('#heroFloat1', { y: '+=14',  duration: 2.8, ease: 'sine.inOut', repeat: -1, yoyo: true });
+        gsap.to('#heroFloat2', { y: '-=12',  duration: 2.2, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: .6 });
+
+        /* — SECTION HEADERS ——————————————————————————————————— */
+        gsap.utils.toArray('.section-header').forEach(h => {
+            gsap.from(h.children, {
+                scrollTrigger: { trigger: h, start: 'top 85%', toggleActions: 'play none none reverse' },
+                opacity: 0, y: 30, stagger: .12, duration: .7, ease: 'power3.out'
+            });
+        });
+
+        /* — FEATURE CARDS ————————————————————————————————————— */
+        gsap.from('#featuresGrid .feature-card', {
+            scrollTrigger: { trigger: '#featuresGrid', start: 'top 80%', toggleActions: 'play none none reverse' },
+            opacity: 0, y: 40, scale: .95, stagger: .1, duration: .6, ease: 'power3.out'
+        });
+
+        /* — SHOWCASE SECTIONS ————————————————————————————————— */
+        gsap.utils.toArray('.showcase').forEach(sc => {
+            const isRev = sc.classList.contains('rev');
+            const content = sc.querySelector('.sc-content');
+            const image   = sc.querySelector('.sc-image');
+
+            gsap.from(content.children, {
+                scrollTrigger: { trigger: sc, start: 'top 78%', toggleActions: 'play none none reverse' },
+                opacity: 0, x: isRev ? 40 : -40, stagger: .09, duration: .7, ease: 'power3.out'
+            });
+            gsap.from(image, {
+                scrollTrigger: { trigger: sc, start: 'top 78%', toggleActions: 'play none none reverse' },
+                opacity: 0, x: isRev ? -40 : 40, scale: .96, duration: .8, ease: 'power3.out', delay: .15
+            });
+        });
+
+        /* — EGO SCORE RING ANIMATION ————————————————————————— */
+        const egoArc    = document.getElementById('egoArc');
+        const egoNumEl  = document.getElementById('egoNumEl');
+        const TARGET    = 65;
+        const CIRC      = 289; /* 2π × 46 ≈ 289 */
+        ScrollTrigger.create({
+            trigger: '#sc-ego',
+            start: 'top 75%',
+            once: true,
+            onEnter: () => {
+                gsap.to(egoArc, {
+                    strokeDashoffset: CIRC - (TARGET / 100) * CIRC,
+                    duration: 1.8,
+                    ease: 'power2.out'
+                });
+                gsap.to({ val: 0 }, {
+                    val: TARGET,
+                    duration: 1.8,
+                    ease: 'power2.out',
+                    onUpdate() { egoNumEl.textContent = Math.round(this.targets()[0].val); }
+                });
             }
         });
 
-        window.addEventListener('load', () => {
-            updateProgress(100);
-            
-            setTimeout(() => {
-                smoother = ScrollSmoother.create({
-                    wrapper: '#smooth-wrapper',
-                    content: '#smooth-content',
-                    smooth: 1.2,
-                    effects: true,
-                    smoothTouch: 0.1
-                });
-
-                const exitTl = gsap.timeline({
-                    onComplete: () => {
-                        preloader.style.display = 'none';
-                        ScrollTrigger.refresh();
-                    }
-                });
-
-                exitTl
-                    .to(preloaderPercent, { opacity: 0, duration: 0.2 })
-                    .to(preloaderProgress.parentElement, { opacity: 0, duration: 0.2 }, "-=0.1")
-                    .to(preloaderText, { opacity: 0, y: -20, duration: 0.3 }, "-=0.1")
-                    .to(preloaderLogo, { 
-                        scale: 0.5, 
-                        opacity: 0, 
-                        duration: 0.4,
-                        ease: "power2.in"
-                    }, "-=0.2")
-                    .add(() => {
-                        document.getElementById('smooth-wrapper').classList.add('ready');
-                        gsap.set(mainContent, { opacity: 1, visibility: 'visible' });
-                        initMainAnimations();
-                    })
-                    .to(preloader, {
-                        yPercent: -100,
-                        duration: 0.8,
-                        ease: "power4.inOut"
-                    }, "-=0.1");
-            }, 500);
+        /* — WIN PROBABILITY BARS ————————————————————————————— */
+        ScrollTrigger.create({
+            trigger: '#winprobDemo',
+            start: 'top 85%',
+            once: true,
+            onEnter: () => {
+                gsap.to('#barA', { width: '65%', duration: 1.4, ease: 'power2.out', delay: .2 });
+                gsap.to('#barB', { width: '35%', duration: 1.4, ease: 'power2.out', delay: .2 });
+            }
         });
 
-        function initMainAnimations() {
-            gsap.set('.hero-badge', { opacity: 0, y: 30 });
-            gsap.set('.hero-title', { opacity: 0, y: 50 });
-            gsap.set('.hero-desc', { opacity: 0, y: 30 });
-            gsap.set('.hero-cta .btn', { opacity: 0, y: 20 });
-            gsap.set('.hero-img-main', { opacity: 0, scale: 0.9, x: 50 });
-            gsap.set('.hero-float-1', { opacity: 0, x: -50, y: 30 });
-            gsap.set('.hero-float-2', { opacity: 0, x: 50, y: -30 });
+        /* — VERDICT CARDS ————————————————————————————————————— */
+        gsap.from('#verdictsEl .verdict', {
+            scrollTrigger: { trigger: '#verdictsEl', start: 'top 88%', toggleActions: 'play none none reverse' },
+            opacity: 0, y: 25, scale: .92, stagger: .08, duration: .5, ease: 'back.out(1.7)'
+        });
 
-            const heroTl = gsap.timeline();
-            
-            heroTl
-                .to('.hero-badge', {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.6,
-                    ease: "power3.out"
-                })
-                .to('.hero-title', {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.8,
-                    ease: "power3.out"
-                }, "-=0.3")
-                .to('.hero-desc', {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.6,
-                    ease: "power3.out"
-                }, "-=0.4")
-                .to('.hero-cta .btn', {
-                    opacity: 1,
-                    y: 0,
-                    stagger: 0.15,
-                    duration: 0.5,
-                    ease: "power3.out"
-                }, "-=0.3")
-                .to('.hero-img-main', {
-                    opacity: 1,
-                    scale: 1,
-                    x: 0,
-                    duration: 1,
-                    ease: "power3.out"
-                }, "-=0.8")
-                .to('.hero-float-1', {
-                    opacity: 1,
-                    x: 0,
-                    y: 0,
-                    duration: 0.8,
-                    ease: "power3.out"
-                }, "-=0.5")
-                .to('.hero-float-2', {
-                    opacity: 1,
-                    x: 0,
-                    y: 0,
-                    duration: 0.8,
-                    ease: "power3.out"
-                }, "-=0.6");
+        /* — MATCH COUNT BANNER ———————————————————————————————— */
+        gsap.from('#mcbEl', {
+            scrollTrigger: { trigger: '#mcbEl', start: 'top 85%', toggleActions: 'play none none reverse' },
+            opacity: 0, y: 40, duration: .8, ease: 'power3.out'
+        });
 
-            gsap.to('.hero-float-1', {
-                y: '+=15',
-                duration: 2.5,
-                ease: "sine.inOut",
-                repeat: -1,
-                yoyo: true
+        /* — HOW-TO STEPS ————————————————————————————————————— */
+        gsap.utils.toArray('.step').forEach((step, i) => {
+            const isRev   = step.classList.contains('rev');
+            const content = step.querySelector('div:first-child');
+            const imgWrap = step.querySelector('.step-img-wrap');
+
+            gsap.from(content.querySelector('.step-num'), {
+                scrollTrigger: { trigger: step, start: 'top 78%', toggleActions: 'play none none reverse' },
+                scale: 0, rotation: -200, duration: .65, ease: 'back.out(1.7)'
             });
-
-            gsap.to('.hero-float-2', {
-                y: '-=12',
-                duration: 2,
-                ease: "sine.inOut",
-                repeat: -1,
-                yoyo: true,
-                delay: 0.5
+            gsap.from([content.querySelector('.step-title'), content.querySelector('.step-desc')], {
+                scrollTrigger: { trigger: step, start: 'top 78%', toggleActions: 'play none none reverse' },
+                opacity: 0, y: 25, stagger: .12, duration: .6, ease: 'power3.out', delay: .25
             });
+            gsap.from(imgWrap, {
+                scrollTrigger: { trigger: step, start: 'top 78%', toggleActions: 'play none none reverse' },
+                opacity: 0, x: isRev ? -50 : 50, scale: .94, duration: .8, ease: 'power3.out', delay: .3
+            });
+        });
 
-            gsap.utils.toArray('.feature-showcase').forEach((showcase, i) => {
-                const content = showcase.querySelector('.feature-content');
-                const image = showcase.querySelector('.feature-image');
-                const isReverse = showcase.classList.contains('reverse');
-                
-                const contentElements = content.querySelectorAll('.feature-icon, .feature-tag, .feature-title, .feature-desc, .feature-list');
-
-                gsap.from(contentElements, {
-                    scrollTrigger: {
-                        trigger: showcase,
-                        start: "top 80%",
-                        toggleActions: "play none none reverse"
-                    },
-                    opacity: 0,
-                    x: isReverse ? 50 : -50,
-                    duration: 0.8,
-                    stagger: 0.1,
-                    ease: "power3.out"
-                });
-
-                gsap.from(image, {
-                    scrollTrigger: {
-                        trigger: showcase,
-                        start: "top 80%",
-                        toggleActions: "play none none reverse"
-                    },
-                    opacity: 0,
-                    x: isReverse ? -50 : 50,
-                    scale: 0.95,
-                    duration: 0.8,
-                    ease: "power3.out",
-                    delay: 0.2
-                });
-
-                const floatImg = image.querySelector('.feature-img-float');
-                if (floatImg) {
-                    gsap.from(floatImg, {
-                        scrollTrigger: {
-                            trigger: showcase,
-                            start: "top 70%",
-                            toggleActions: "play none none reverse"
-                        },
-                        opacity: 0,
-                        y: 30,
-                        scale: 0.8,
-                        duration: 0.6,
-                        ease: "back.out(1.7)",
-                        delay: 0.5
-                    });
-                }
-                
-                const verdictsGrid = showcase.querySelector('.verdicts-grid');
-                if (verdictsGrid) {
-                    const verdictCards = verdictsGrid.querySelectorAll('.verdict-card');
-                    gsap.set(verdictCards, { opacity: 1, y: 0, scale: 1 });
-                    
-                    gsap.from(verdictCards, {
-                        scrollTrigger: {
-                            trigger: verdictsGrid,
-                            start: "top 95%",
-                            toggleActions: "play none none reverse"
-                        },
-                        opacity: 0,
-                        y: 30,
-                        scale: 0.9,
-                        stagger: 0.1,
-                        duration: 0.5,
-                        ease: "back.out(1.7)",
-                        immediateRender: false
+        /* — STATS COUNTER ————————————————————————————————————— */
+        gsap.from('#statsCard', {
+            scrollTrigger: { trigger: '#statsCard', start: 'top 80%', toggleActions: 'play none none reverse' },
+            opacity: 0, y: 50, duration: .8, ease: 'power3.out'
+        });
+        document.querySelectorAll('.stat-col-val[data-target]').forEach(el => {
+            const target  = parseFloat(el.dataset.target);
+            const dec     = parseInt(el.dataset.decimal || '0');
+            const suffix  = el.dataset.suffix || '';
+            ScrollTrigger.create({
+                trigger: el, start: 'top 85%', once: true,
+                onEnter: () => {
+                    gsap.to({ v: 0 }, {
+                        v: target,
+                        duration: 1.8,
+                        ease: 'power2.out',
+                        onUpdate() {
+                            const v = this.targets()[0].v;
+                            el.textContent = dec > 0 ? v.toFixed(dec) + suffix : Math.round(v) + suffix;
+                        }
                     });
                 }
             });
+        });
 
-            const matchCountHighlight = document.querySelector('.match-count-highlight');
-            if (matchCountHighlight) {
-                gsap.from(matchCountHighlight, {
-                    scrollTrigger: {
-                        trigger: matchCountHighlight,
-                        start: "top 85%",
-                        toggleActions: "play none none reverse"
-                    },
-                    opacity: 0,
-                    y: 40,
-                    duration: 0.8,
-                    ease: "power3.out"
-                });
+        /* — WARNING BOX ——————————————————————————————————————— */
+        gsap.from('.warning-box', {
+            scrollTrigger: { trigger: '.warning-box', start: 'top 88%', toggleActions: 'play none none reverse' },
+            opacity: 0, x: -30, duration: .7, ease: 'power3.out'
+        });
 
-                gsap.from('.match-count-icon', {
-                    scrollTrigger: {
-                        trigger: matchCountHighlight,
-                        start: "top 85%",
-                        toggleActions: "play none none reverse"
-                    },
-                    scale: 0,
-                    rotation: -30,
-                    duration: 0.6,
-                    ease: "back.out(1.7)",
-                    delay: 0.3
-                });
+        /* — CTA SECTION ——————————————————————————————————————— */
+        gsap.from('.cta-section .container > *', {
+            scrollTrigger: { trigger: '.cta-section', start: 'top 80%', toggleActions: 'play none none reverse' },
+            opacity: 0, y: 35, stagger: .12, duration: .7, ease: 'power3.out'
+        });
 
-                gsap.from('.match-count-image img', {
-                    scrollTrigger: {
-                        trigger: matchCountHighlight,
-                        start: "top 85%",
-                        toggleActions: "play none none reverse"
-                    },
-                    opacity: 0,
-                    x: 30,
-                    scale: 0.9,
-                    duration: 0.7,
-                    ease: "power3.out",
-                    delay: 0.4
-                });
-            }
+        /* — FOOTER ————————————————————————————————————————————— */
+        gsap.from('.footer-inner > *', {
+            scrollTrigger: { trigger: '.footer', start: 'top 90%', toggleActions: 'play none none reverse' },
+            opacity: 0, y: 30, stagger: .1, duration: .6, ease: 'power3.out'
+        });
 
-            gsap.utils.toArray('.step-item').forEach((step, i) => {
-                const content = step.querySelector('.step-content');
-                const image = step.querySelector('.step-image');
-                const number = step.querySelector('.step-number');
+        /* — BUTTON HOVER via GSAP ———————————————————————————— */
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('mouseenter', () => gsap.to(btn, { scale: 1.04, duration: .25, ease: 'power2.out' }));
+            btn.addEventListener('mouseleave', () => gsap.to(btn, { scale: 1,    duration: .25, ease: 'power2.out' }));
+        });
 
-                gsap.from(number, {
-                    scrollTrigger: {
-                        trigger: step,
-                        start: "top 80%",
-                        toggleActions: "play none none reverse"
-                    },
-                    scale: 0,
-                    rotation: -180,
-                    duration: 0.6,
-                    ease: "back.out(1.7)"
-                });
-
-                gsap.from(content.querySelectorAll('h3, p'), {
-                    scrollTrigger: {
-                        trigger: step,
-                        start: "top 80%",
-                        toggleActions: "play none none reverse"
-                    },
-                    opacity: 0,
-                    y: 30,
-                    stagger: 0.15,
-                    duration: 0.6,
-                    ease: "power3.out",
-                    delay: 0.3
-                });
-
-                gsap.from(image, {
-                    scrollTrigger: {
-                        trigger: step,
-                        start: "top 80%",
-                        toggleActions: "play none none reverse"
-                    },
-                    opacity: 0,
-                    scale: 0.9,
-                    y: 30,
-                    duration: 0.8,
-                    ease: "power3.out",
-                    delay: 0.4
-                });
-            });
-
-            gsap.from('.stats-preview-card', {
-                scrollTrigger: {
-                    trigger: '.stats-preview-card',
-                    start: "top 85%",
-                    toggleActions: "play none none reverse"
-                },
-                opacity: 0,
-                y: 50,
-                duration: 0.8,
-                ease: "power3.out"
-            });
-
-            gsap.from('.stat-item', {
-                scrollTrigger: {
-                    trigger: '.stats-grid',
-                    start: "top 85%",
-                    toggleActions: "play none none reverse"
-                },
-                opacity: 0,
-                y: 30,
-                stagger: 0.1,
-                duration: 0.5,
-                ease: "power3.out",
-                delay: 0.3
-            });
-
-            gsap.utils.toArray('.stat-value').forEach(stat => {
-                const value = stat.textContent;
-                const isPercent = value.includes('%');
-                const numValue = parseFloat(value);
-                
-                ScrollTrigger.create({
-                    trigger: stat,
-                    start: "top 85%",
-                    onEnter: () => {
-                        gsap.from(stat, {
-                            textContent: 0,
-                            duration: 1.5,
-                            ease: "power2.out",
-                            snap: { textContent: isPercent ? 1 : 0.1 },
-                            onUpdate: function() {
-                                if (isPercent) {
-                                    stat.textContent = Math.round(gsap.getProperty(stat, "textContent")) + '%';
-                                } else if (value.includes('.')) {
-                                    stat.textContent = gsap.getProperty(stat, "textContent").toFixed(1);
-                                } else {
-                                    stat.textContent = Math.round(gsap.getProperty(stat, "textContent"));
-                                }
-                            }
-                        });
-                    },
-                    once: true
-                });
-            });
-
-            gsap.from('.warning-box', {
-                scrollTrigger: {
-                    trigger: '.warning-box',
-                    start: "top 90%",
-                    toggleActions: "play none none reverse"
-                },
-                opacity: 0,
-                x: -30,
-                duration: 0.6,
-                ease: "power3.out"
-            });
-
-            gsap.utils.toArray('.section-header').forEach(header => {
-                gsap.from(header.children, {
-                    scrollTrigger: {
-                        trigger: header,
-                        start: "top 85%",
-                        toggleActions: "play none none reverse"
-                    },
-                    opacity: 0,
-                    y: 30,
-                    stagger: 0.15,
-                    duration: 0.6,
-                    ease: "power3.out"
-                });
-            });
-
-            gsap.from('.footer > .container > *', {
-                scrollTrigger: {
-                    trigger: '.footer',
-                    start: "top 90%",
-                    toggleActions: "play none none reverse"
-                },
-                opacity: 0,
-                y: 30,
-                stagger: 0.15,
-                duration: 0.6,
-                ease: "power3.out"
-            });
-
-            document.querySelectorAll('.btn').forEach(btn => {
-                btn.addEventListener('mouseenter', () => {
-                    gsap.to(btn, {
-                        scale: 1.05,
-                        duration: 0.3,
-                        ease: "power2.out"
-                    });
-                });
-                btn.addEventListener('mouseleave', () => {
-                    gsap.to(btn, {
-                        scale: 1,
-                        duration: 0.3,
-                        ease: "power2.out"
-                    });
-                });
-            });
-        }
-
-        if (document.readyState === 'complete') {
-            window.dispatchEvent(new Event('load'));
-        }
+        /* — PARALLAX on images (ScrollSmoother data-speed) ————— */
+        document.querySelectorAll('.sc-img').forEach((img, i) => {
+            img.setAttribute('data-speed', i % 2 === 0 ? '0.93' : '1.05');
+        });
+        ScrollTrigger.refresh();
+    }
     </script>
 </body>
 </html>
